@@ -33,6 +33,7 @@ export default function HomePage() {
   const [pendingDiary, setPendingDiary] = useState("");
   const [pendingNearby, setPendingNearby] = useState("");
   const [showReport, setShowReport] = useState(false);
+  const [heardText, setHeardText] = useState("");
   const [failedListens, setFailedListens] = useState(0);
   const [showAllMeds, setShowAllMeds] = useState(false);
   const [diaryEntries, setDiaryEntries] = useState<Array<{ id: number; created_at: string; user_text: string }>>([]);
@@ -167,6 +168,7 @@ export default function HomePage() {
 
   function processTranscript(text: string) {
     setStatus("processing");
+    setHeardText(text);
     setFailedListens(0);
 
     // If we're waiting for a diary confirmation (use ref to avoid stale closure)
@@ -284,6 +286,11 @@ export default function HomePage() {
 
         {/* Response / greeting area */}
         <div className="mt-5 mb-4 min-h-[80px]">
+          {heardText && (
+            <p className="text-xs text-gray-400 italic mb-1 px-1">
+              {tr.you_said} &ldquo;{heardText}&rdquo;
+            </p>
+          )}
           {responseText ? (
             <div className="card bg-orange-50 border-orange-200">
               <p className="text-xl leading-relaxed text-gray-800 font-medium">{responseText}</p>
@@ -315,7 +322,7 @@ export default function HomePage() {
             className="btn-primary w-full text-center mb-4 inline-block"
             onClick={() => setPendingNearby("")}
           >
-            🗺 Google Maps mein dekho
+            🗺 Google Maps
           </a>
         )}
 
@@ -342,7 +349,7 @@ export default function HomePage() {
               onClick={() => setShowAllMeds(false)}
               className="btn-secondary w-full mt-2"
             >
-              Band karo ✕
+              ✕
             </button>
           </div>
         )}
@@ -381,12 +388,12 @@ export default function HomePage() {
               {status === "listening"
                 ? tr.mic_tap
                 : status === "processing"
-                ? "Samajh rahi hoon..."
+                ? "⏳"
                 : status === "speaking"
-                ? "Bol rahi hoon..."
+                ? "🔊"
                 : status === "confirming_diary"
-                ? "Haan ya nahi?"
-                : "Tap karke boliye"}
+                ? "🎙"
+                : tr.mic_tap.replace("...", "")}
             </p>
           </div>
         )}
@@ -572,7 +579,7 @@ function DiaryPanel({
         <button onClick={onClose} className="text-gray-400 text-xl">✕</button>
       </div>
       {entries.length === 0 ? (
-        <p className="text-gray-500 text-sm">Koi entry nahi hai abhi tak.</p>
+        <p className="text-gray-500 text-sm">—</p>
       ) : (
         <ul className="space-y-3">
           {entries.map((e) => (

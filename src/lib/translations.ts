@@ -12,10 +12,11 @@ export type LangCode =
 export interface Translations {
   greeting: string;           // {name} placeholder
   no_medicines_now: string;
-  current_prefix: string;     // "{time} ki dawa:"
+  current_prefix: string;     // "{time}" placeholder
   morning: string;
   afternoon: string;
   night: string;
+  meds_of_time: string;       // connector: "की दवा:" placed after time word
   after_food: string;
   before_food: string;
   not_heard: string;
@@ -39,43 +40,46 @@ export interface Translations {
   demo_label: string;
   care_label: string;
   logout: string;
+  you_said: string;           // "आपने कहा:" — shown above response
 }
 
-const T: Record<LangCode, Translations> = {
+export const T: Record<LangCode, Translations> = {
   hi: {
-    greeting: "Namaste {name} ji 🙏 Main Bolo Dawa hoon. Dawa ke baare mein kuch bhi poochiye.",
-    no_medicines_now: "Abhi koi dawa nahi hai. Agli dawa ki yaad dilauungi.",
-    current_prefix: "{time} ki dawa ka samay hai.",
-    morning: "Subah",
-    afternoon: "Dopahar",
-    night: "Raat",
-    after_food: "khaane ke baad",
-    before_food: "khaane se pehle",
-    not_heard: "Mujhe theek se sunai nahi diya. Kya aap phir se bolenge?",
+    greeting: "नमस्ते {name} जी 🙏 मैं बोलो दवा हूँ। अपनी दवाइयों के बारे में कुछ भी पूछिए।",
+    no_medicines_now: "अभी कोई दवा नहीं है।",
+    current_prefix: "{time} की दवाएँ:",
+    morning: "सुबह",
+    afternoon: "दोपहर",
+    night: "रात",
+    meds_of_time: "की दवा:",
+    after_food: "खाने के बाद",
+    before_food: "खाने से पहले",
+    not_heard: "मुझे ठीक से सुनाई नहीं दिया। क्या आप फिर से बोल सकते हैं?",
     unclear:
-      "Main dawa, diary aur paas ke lab mein madad kar sakti hoon. Aap kya poochna chahte hain?",
-    diary_confirm: 'Aapne kaha, "{text}". Kya main ise diary mein likh doon?',
-    diary_saved: "Diary mein likh diya.",
-    report_ready: "Report taiyaar hai. Doctor ko ye screen dikhaiye.",
+      "मैं आपकी दवाइयों, डायरी और पास के लैब के बारे में बता सकती हूँ। आप क्या जानना चाहते हैं?",
+    diary_confirm: 'आपने कहा, "{text}"। क्या मैं इसे डायरी में लिख दूँ?',
+    diary_saved: "डायरी में लिख दिया।",
+    report_ready: "रिपोर्ट तैयार है। डॉक्टर को यह स्क्रीन दिखाइए।",
     nearby_text:
-      "Achha lab chunne ke liye doori, rating aur khulne ka samay dekhiye.",
+      "अच्छा लैब चुनने के लिए दूरी, रेटिंग और खुलने का समय देखिए।",
     key_not_set:
-      "Ye feature abhi demo mode mein nahi hai. Keys set karne ke baad kaam karega.",
-    doctor_ask: "Doctor se poochiye.",
-    replay: "Phir se suniye",
+      "यह सुविधा अभी डेमो मोड में नहीं है।",
+    doctor_ask: "डॉक्टर से पूछिए।",
+    replay: "फिर से सुनिए",
     disclaimer:
-      "Bolo Dawa AI se chalti hai aur galti kar sakti hai. Koi bhi dawa lene ya badalne se pehle doctor ya pharmacist se poochiye.",
-    mic_tap: "Boliye...",
-    quiet_place: "Kripaya shant jagah par jaayein aur phir koshish karein.",
-    my_medicines: "Meri Dawa",
-    diary_label: "Diary",
-    nearby_label: "Paas mein",
-    report_label: "Report",
-    login_title: "Namaste! Bolo Dawa mein aapka swagat hai.",
-    login_button: "Login karein",
+      "बोलो दवा AI से चलती है और गलती कर सकती है। कोई भी दवा लेने या बदलने से पहले डॉक्टर या फार्मासिस्ट से पूछिए।",
+    mic_tap: "बोलिए...",
+    quiet_place: "कृपया शांत जगह पर जाइए और फिर कोशिश कीजिए।",
+    my_medicines: "मेरी दवाएँ",
+    diary_label: "डायरी",
+    nearby_label: "पास में",
+    report_label: "रिपोर्ट",
+    login_title: "नमस्ते! बोलो दवा में आपका स्वागत है।",
+    login_button: "लॉगिन करें",
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
-    logout: "Logout",
+    logout: "लॉगआउट",
+    you_said: "आपने कहा:",
   },
   bn: {
     greeting:
@@ -85,6 +89,7 @@ const T: Record<LangCode, Translations> = {
     morning: "সকাল",
     afternoon: "দুপুর",
     night: "রাত",
+    meds_of_time: "এর ওষুধ:",
     after_food: "খাওয়ার পরে",
     before_food: "খাওয়ার আগে",
     not_heard:
@@ -110,6 +115,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "লগআউট",
+    you_said: "আপনি বললেন:",
   },
   mr: {
     greeting:
@@ -119,6 +125,7 @@ const T: Record<LangCode, Translations> = {
     morning: "सकाळ",
     afternoon: "दुपार",
     night: "रात्र",
+    meds_of_time: "ची औषधे:",
     after_food: "जेवणानंतर",
     before_food: "जेवणापूर्वी",
     not_heard: "मला नीट ऐकू आले नाही. पुन्हा सांगाल का?",
@@ -143,6 +150,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "लॉगआउट",
+    you_said: "तुम्ही म्हणालात:",
   },
   te: {
     greeting:
@@ -152,6 +160,7 @@ const T: Record<LangCode, Translations> = {
     morning: "ఉదయం",
     afternoon: "మధ్యాహ్నం",
     night: "రాత్రి",
+    meds_of_time: "మందులు:",
     after_food: "భోజనం తర్వాత",
     before_food: "భోజనానికి ముందు",
     not_heard: "నాకు సరిగ్గా వినబడలేదు. మళ్ళీ చెప్పగలరా?",
@@ -176,6 +185,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "లాగ్అవుట్",
+    you_said: "మీరు చెప్పారు:",
   },
   ta: {
     greeting:
@@ -185,6 +195,7 @@ const T: Record<LangCode, Translations> = {
     morning: "காலை",
     afternoon: "மதியம்",
     night: "இரவு",
+    meds_of_time: "மருந்துகள்:",
     after_food: "சாப்பிட்ட பிறகு",
     before_food: "சாப்பிடுவதற்கு முன்",
     not_heard: "சரியாக கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.",
@@ -209,6 +220,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "வெளியேறு",
+    you_said: "நீங்கள் சொன்னீர்கள்:",
   },
   gu: {
     greeting:
@@ -218,6 +230,7 @@ const T: Record<LangCode, Translations> = {
     morning: "સવાર",
     afternoon: "બપોર",
     night: "રાત",
+    meds_of_time: "ની દવા:",
     after_food: "ખાધા પછી",
     before_food: "ખાતા પહેલા",
     not_heard: "મને સ્પષ્ટ સંભળાયું નહીં. ફરી બોલશો?",
@@ -242,6 +255,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "લૉગઆઉટ",
+    you_said: "આપે કહ્યું:",
   },
   kn: {
     greeting:
@@ -251,6 +265,7 @@ const T: Record<LangCode, Translations> = {
     morning: "ಬೆಳಿಗ್ಗೆ",
     afternoon: "ಮಧ್ಯಾಹ್ನ",
     night: "ರಾತ್ರಿ",
+    meds_of_time: "ಔಷಧ:",
     after_food: "ಊಟದ ನಂತರ",
     before_food: "ಊಟಕ್ಕೆ ಮೊದಲು",
     not_heard: "ನನಗೆ ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳುತ್ತೀರಾ?",
@@ -275,6 +290,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "ಲಾಗ್‌ಔಟ್",
+    you_said: "ನೀವು ಹೇಳಿದಿರಿ:",
   },
   ml: {
     greeting:
@@ -284,6 +300,7 @@ const T: Record<LangCode, Translations> = {
     morning: "രാവിലെ",
     afternoon: "ഉച്ചയ്ക്ക്",
     night: "രാത്രി",
+    meds_of_time: "മരുന്ന്:",
     after_food: "ഭക്ഷണം കഴിച്ചതിന് ശേഷം",
     before_food: "ഭക്ഷണത്തിന് മുൻപ്",
     not_heard: "എനിക്ക് ശരിയായി കേൾക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും പറയൂ?",
@@ -308,6 +325,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "ലോഗ്‌ഔട്ട്",
+    you_said: "നിങ്ങൾ പറഞ്ഞു:",
   },
   en: {
     greeting:
@@ -317,6 +335,7 @@ const T: Record<LangCode, Translations> = {
     morning: "Morning",
     afternoon: "Afternoon",
     night: "Night",
+    meds_of_time: "medicines:",
     after_food: "after food",
     before_food: "before food",
     not_heard: "I could not hear you clearly. Can you please say it again?",
@@ -343,6 +362,7 @@ const T: Record<LangCode, Translations> = {
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
     logout: "Logout",
+    you_said: "You said:",
   },
 };
 

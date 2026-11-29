@@ -1,5 +1,5 @@
 import type { Medicine } from "./db";
-import { t, type LangCode } from "./translations";
+import { t, T, type LangCode } from "./translations";
 
 export type TimePeriod = "morning" | "afternoon" | "night";
 
@@ -21,45 +21,92 @@ export type Intent =
   | "nearby"
   | "unknown";
 
+// Build multi-script time-word patterns from all translations (auto-updates when languages change)
+const ALL_MORNING = Object.values(T).map((x) => x.morning).join("|");
+const ALL_AFTERNOON = Object.values(T).map((x) => x.afternoon).join("|");
+const ALL_NIGHT = Object.values(T).map((x) => x.night).join("|");
+
+const MORNING_RE = new RegExp(`subah|morning|prAtah|${ALL_MORNING}`, "i");
+const AFTERNOON_RE = new RegExp(`dopahar|dupahr|afternoon|${ALL_AFTERNOON}`, "i");
+const NIGHT_RE = new RegExp(`raat|night|shaam|evening|${ALL_NIGHT}`, "i");
+
+// "right now / immediately" markers across all scripts
+const NOW_RE = /abhi|अभी|এখন|आत्ता|ఇప్పుడు|இப்போது|અત્યારે|ಈಗ|ഇപ്പോള്/;
+
+// Nearby intent: labs, hospitals, pharmacies, blood tests
+const NEARBY_RE = new RegExp(
+  "paas\\s*mein|kahan\\s*hoga|lab\\s*kahan|hospital|pharmacy|dawai\\s*ki\\s*dukan|test\\s*kahan|nearby|near\\s*me" +
+  "|पास\\s*में|कहाँ\\s*होगा|कहां\\s*होगा|लैब|अस्पताल|फार्मेसी|टेस्ट\\s*कहाँ|नड़ीदीक|ब्लड\\s*टेस्ट|जाँच\\s*कहाँ|खून\\s*की\\s*जाँच" +
+  "|কাছে|ল্যাব|হাসপাতাল|ফার্মেসি|রক্ত\\s*পরীক্ষা" +
+  "|जवळ|दवाखाना|रक्त\\s*तपासणी" +
+  "|ఆసుపత్రి|పరీక్ష" +
+  "|அருகில்|மருத்துவமனை|பரிசோதனை" +
+  "|ಹತ್ತಿರ|ಆಸ್ಪತ್ರೆ" +
+  "|അടുത്ത്|ആശുപത്രി"
+);
+
+// Report intent
+const REPORT_RE = new RegExp(
+  "report|doctor\\s*ke\\s*liye|prescription\\s*summary" +
+  "|रिपोर्ट|डॉक्टर\\s*के\\s*लिए|डॉक्टर|प्रेस्क्रिप्शन" +
+  "|রিপোর্ট|ডাক্তার" +
+  "|अहवाल|डॉक्टरांसाठी" +
+  "|నివేదిక|డాక్టర్" +
+  "|அறிக்கை|மருத்துவர்" +
+  "|ರಿಪೋರ್ಟ್|ವೈದ್ಯ" +
+  "|റിപ്പോർട്റ്|ഡോക്ടർ"
+);
+
+// Diary intent: symptoms and health notes
+const DIARY_RE = new RegExp(
+  "diary|likh\\s*do|note\\s*kar|feel|hua|lag\\s*raha|takleef|dard|bukhar|healthy|theek|bimaar|chhati|saans|sir\\s*dard|pet|ulti" +
+  "|डायरी|लिख\\s*दो|नोट\\s*कर|महसूस|दर्द|बुखार|सर\\s*दर्द|सिर\\s*दर्द|पेट\\s*दर्द|उल्टी|सांस|छाती|तकलीफ|बीमार|थकान|थका" +
+  "|ডায়েরি|মাথাব্যথা|জ্বর|বমি" +
+  "|डोकेदुखी|ताप" +
+  "|తలనొప్పి|జ్వరం" +
+  "|தலைவலி|காய்ச்சல்" +
+  "|ತಲೆ\\s*ನೋವು|ಜ್ವರ" +
+  "|തലവേദന|പനി"
+);
+
+// All medicines intent
+const ALL_RE = new RegExp(
+  "sab\\s*(dawa|goli)|saari|poori\\s*list|all\\s*med" +
+  "|सब\\s*(दवा|दवाइयाँ|दवाएँ|गोली)|सारी|सभी\\s*दवा|पूरी\\s*लिस्ट|सब\\s*दवाइयाँ" +
+  "|সব\\s*ওষুধ|সকল\\s*ওষুধ|সমস্ত\\s*ওষুধ" +
+  "|सर्व\\s*औषध|सगळी\\s*औषधे" +
+  "|అన్ని\\s*మందులు" +
+  "|எல்லா\\s*மருந்து" +
+  "|ಎಲ್ಲ\\s*ಔಷಧ" +
+  "|എല്ലാ\\s*മരുന്ന്"
+);
+
+// Current intent: which medicine right now
+const CURRENT_RE = new RegExp(
+  "kaunsi|kaun\\s*si|kya\\s*leni|kya\\s*khani|abhi.*dawa|abhi.*goli|time\\s*ki\\s*dawa|dawa\\s*ka\\s*samay|which\\s*med" +
+  "|कौन\\s*सी|क्या\\s*लेनी|क्या\\s*खानी|अभी.*दवा|अभी.*गोली|दवा\\s*का\\s*समय|अभी" +
+  "|এখন.*ওষুধ|কোন.*ওষুধ" +
+  "|आत्ता.*औषध|कोणती.*औषध" +
+  "|ఇప్పుడు.*మందు|ఏ.*మందు" +
+  "|இப்போது.*மருந்து|எந்த.*மருந்து" +
+  "|ಈಗ.*ಔಷಧ|ಯಾವ.*ಔಷಧ" +
+  "|ഇപ്പോള്.*മരുന്ന്"
+);
+
 export function detectIntent(text: string): Intent {
   const low = text.toLowerCase();
 
-  // Nearby / lab search
-  if (
-    /paas\s*mein|kahan\s*hoga|lab\s*kahan|hospital|pharmacy|dawai\s*ki\s*dukan|test\s*kahan|nearby|near\s*me/.test(
-      low
-    )
-  )
-    return "nearby";
+  if (NEARBY_RE.test(low)) return "nearby";
+  if (REPORT_RE.test(low)) return "report";
+  if (DIARY_RE.test(low)) return "diary";
+  if (ALL_RE.test(low)) return "all";
 
-  // Doctor report
-  if (/report|doctor\s*ke\s*liye|prescription\s*summary/.test(low))
-    return "report";
+  const hasNow = NOW_RE.test(low);
+  if (MORNING_RE.test(low) && !hasNow) return "morning";
+  if (AFTERNOON_RE.test(low) && !hasNow) return "afternoon";
+  if (NIGHT_RE.test(low) && !hasNow) return "night";
 
-  // Diary / health note
-  if (
-    /diary|likh\s*do|note\s*kar|feel|hua|lag\s*raha|takleef|dard|bukhar|healthy|theek|bimaar|chhati|saans|sir\s*dard|pet|ulti/.test(
-      low
-    )
-  )
-    return "diary";
-
-  // All medicines list
-  if (/sab\s*(dawa|goli)|saari|poori\s*list|all\s*med/.test(low)) return "all";
-
-  // Specific time queries
-  if (/subah|morning/.test(low) && !/abhi/.test(low)) return "morning";
-  if (/dopahar|dupahr|afternoon/.test(low) && !/abhi/.test(low))
-    return "afternoon";
-  if (/raat|night|shaam|evening/.test(low) && !/abhi/.test(low)) return "night";
-
-  // Current time medicines (most common question)
-  if (
-    /kaunsi|kaun\s*si|kya\s*leni|kya\s*khani|abhi.*dawa|abhi.*goli|time\s*ki\s*dawa|dawa\s*ka\s*samay|which\s*med/.test(
-      low
-    )
-  )
-    return "current";
+  if (CURRENT_RE.test(low)) return "current";
 
   return "unknown";
 }
@@ -116,7 +163,7 @@ export function buildResponse(
             `${m.name} (${m.purpose_local}), ${m.after_food ? tr.after_food : tr.before_food}`
         )
         .join(". ");
-      return { text: `${tr.morning} ki dawa: ${lines}.`, meds };
+      return { text: `${tr.morning} ${tr.meds_of_time} ${lines}.`, meds };
     }
 
     case "afternoon": {
@@ -129,7 +176,7 @@ export function buildResponse(
             `${m.name} (${m.purpose_local}), ${m.after_food ? tr.after_food : tr.before_food}`
         )
         .join(". ");
-      return { text: `${tr.afternoon} ki dawa: ${lines}.`, meds };
+      return { text: `${tr.afternoon} ${tr.meds_of_time} ${lines}.`, meds };
     }
 
     case "night": {
@@ -142,7 +189,7 @@ export function buildResponse(
             `${m.name} (${m.purpose_local}), ${m.after_food ? tr.after_food : tr.before_food}`
         )
         .join(". ");
-      return { text: `${tr.night} ki dawa: ${lines}.`, meds };
+      return { text: `${tr.night} ${tr.meds_of_time} ${lines}.`, meds };
     }
 
     case "all": {
@@ -182,14 +229,10 @@ export function buildResponse(
 /** Confirm yes variants across all supported languages */
 export function isYes(text: string): boolean {
   const low = text.toLowerCase().trim();
-  return /^(haan|ha|han|yes|haan\s*ji|theek\s*hai|bilkul|zaroor|okay|ok|sure|हाँ|हां|ہاں|হ্যাঁ|होय|అవును|ஆம்|હા|ಹೌದು|അതെ)/.test(
-    low
-  );
+  return /^(haan|ha|han|yes|haan\s*ji|theek\s*hai|bilkul|zaroor|okay|ok|sure|हाँ|हां|ہاں|হ্যাঁ|होय|అవును|ஆம்|હા|ಹೌದు|അതെ)/.test(low);
 }
 
 export function isNo(text: string): boolean {
   const low = text.toLowerCase().trim();
-  return /^(nahi|na|no|nahi\s*ji|mat|नहीं|नही|না|नाही|కాదు|இல்லை|ના|ಇಲ್ಲ|ഇല്ല)/.test(
-    low
-  );
+  return /^(nahi|na|no|nahi\s*ji|mat|नहीं|नही|না|नाही|కాదు|இல்லை|ના|ಇಲ್ಲ|ഇല്ല)/.test(low);
 }
