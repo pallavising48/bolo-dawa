@@ -3,11 +3,11 @@ FROM node:20-bookworm AS builder
 
 WORKDIR /app
 
-# Native module build deps
+# Native module build deps (better-sqlite3 requires node-gyp)
 RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
 
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 COPY . .
 
@@ -16,11 +16,15 @@ ENV NODE_ENV=production
 
 RUN npm run build
 
+# Ensure public/ exists even when the project has no static assets yet
+RUN mkdir -p ./public
+
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 FROM node:20-bookworm-slim AS runner
 
 WORKDIR /app
 
+# Keep build tools so better-sqlite3's native .node file links correctly
 RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
@@ -38,7 +42,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/next.config.ts ./next.config.ts
+COPY --from=builder /app/next.config.mjs ./next.config.mjs
 
 USER nextjs
 
