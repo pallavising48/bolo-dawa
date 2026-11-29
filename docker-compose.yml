@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - db-data:/data
+    environment:
+      - DB_PATH=/data/bolo-dawa.db
+      # Uncomment and set these for full-featured mode:
+      # - SARVAM_API_KEY=your_key_here
+      # - GEMINI_API_KEY=your_key_here
+    restart: unless-stopped
+
+volumes:
+  db-data:
+    driver: local

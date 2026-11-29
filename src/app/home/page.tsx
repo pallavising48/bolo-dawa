@@ -1,0 +1,594 @@
+"use client";
+
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import type { Medicine } from "@/lib/db";
+import { t, SPEECH_LANG, type LangCode } from "@/lib/translations";
+import { detectIntent, buildResponse, isYes, isNo, type VoiceResponse } from "@/lib/voice-logic";
+import MedicineCard from "@/components/MedicineCard";
+import Disclaimer from "@/components/Disclaimer";
+
+interface User {
+  id: number;
+  name: string;
+  language: string;
+  role: string;
+}
+
+type AppStatus =
+  | "idle"
+  | "listening"
+  | "processing"
+  | "speaking"
+  | "confirming_diary"
+  | "error";
+
+export default function HomePage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [status, setStatus] = useState<AppStatus>("idle");
+  const [responseText, setResponseText] = useState("");
+  const [responseMeds, setResponseMeds] = useState<Medicine[]>([]);
+  const [pendingDiary, setPendingDiary] = useState("");
+  const [pendingNearby, setPendingNearby] = useState("");
+  const [showReport, setShowReport] = useState(false);
+  const [failedListens, setFailedListens] = useState(0);
+  const [showAllMeds, setShowAllMeds] = useState(false);
+  const [diaryEntries, setDiaryEntries] = useState<Array<{ id: number; created_at: string; user_text: string }>>([]);
+  const [showDiary, setShowDiary] = useState(false);
+
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const synthRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastResponseRef = useRef("");
+  // Use refs for values accessed inside recognition callbacks (avoid stale closures)
+  const statusRef = useRef<AppStatus>("idle");
+  const pendingDiaryRef = useRef("");
+
+  // Keep refs in sync with state
+  useEffect(() => { statusRef.current = status; }, [status]);
+  useEffect(() => { pendingDiaryRef.current = pendingDiary; }, [pendingDiary]);
+
+  const lang = (user?.language ?? "hi") as LangCode;
+  const tr = t(lang);
+  const speechLang = SPEECH_LANG[lang] ?? "hi-IN";
+
+  // Load user and medicines on mount
+  useEffect(() => {
+    (async () => {
+      const meRes = await fetch("/api/auth/me");
+      if (!meRes.ok) {
+        router.push("/");
+        return;
+      }
+      const { user: u } = await meRes.json();
+      setUser(u);
+
+      const medRes = await fetch("/api/medicines");
+      if (medRes.ok) {
+        const { medicines: m } = await medRes.json();
+        setMedicines(m);
+      }
+    })();
+  }, [router]);
+
+  // Greet user once medicines are loaded
+  useEffect(() => {
+    if (!user || medicines.length === 0) return;
+    const greeting = tr.greeting.replace("{name}", user.name);
+    setTimeout(() => speak(greeting), 600);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, medicines.length]);
+
+  function speak(text: string, onEnd?: () => void) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = speechLang;
+    utt.rate = 0.88;
+    utt.pitch = 1.0;
+    if (onEnd) utt.onend = onEnd;
+    synthRef.current = utt;
+    setResponseText(text);
+    lastResponseRef.current = text;
+    setStatus("speaking");
+    window.speechSynthesis.speak(utt);
+    utt.onend = () => {
+      setStatus("idle");
+      if (onEnd) onEnd();
+    };
+  }
+
+  function replayLast() {
+    if (lastResponseRef.current) speak(lastResponseRef.current);
+  }
+
+  const startListening = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as typeof window & { SpeechRecognition?: typeof SpeechRecognition; webkitSpeechRecognition?: typeof SpeechRecognition })
+        .SpeechRecognition ??
+      (window as typeof window & { webkitSpeechRecognition?: typeof SpeechRecognition }).webkitSpeechRecognition;
+
+    if (!SR) {
+      speak("Voice input is not supported in this browser. Please use Chrome.");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    setStatus("listening");
+    setResponseText(tr.mic_tap);
+    setResponseMeds([]);
+
+    const recognition = new SR();
+    recognition.lang = speechLang;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.continuous = false;
+    recognitionRef.current = recognition;
+
+    // 8-second hard stop
+    silenceTimerRef.current = setTimeout(() => {
+      try { recognition.stop(); } catch { /* ignore */ }
+      setStatus("idle");
+      setResponseText("");
+    }, 8000);
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      clearTimeout(silenceTimerRef.current!);
+      const transcript = (event.results[0][0] as SpeechRecognitionAlternative).transcript.trim();
+      processTranscript(transcript);
+    };
+
+    recognition.onerror = () => {
+      clearTimeout(silenceTimerRef.current!);
+      const newFails = failedListens + 1;
+      setFailedListens(newFails);
+
+      if (newFails >= 2) {
+        setStatus("idle");
+        speak(tr.quiet_place);
+        setFailedListens(0);
+      } else {
+        speak(tr.not_heard);
+        setStatus("idle");
+      }
+    };
+
+    recognition.onend = () => {
+      clearTimeout(silenceTimerRef.current!);
+      if (status === "listening") setStatus("idle");
+    };
+
+    recognition.start();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, speechLang, failedListens, status, medicines]);
+
+  function processTranscript(text: string) {
+    setStatus("processing");
+    setFailedListens(0);
+
+    // If we're waiting for a diary confirmation (use ref to avoid stale closure)
+    if (statusRef.current === "confirming_diary" || pendingDiaryRef.current) {
+      const diaryText = pendingDiaryRef.current;
+      if (isYes(text)) {
+        saveDiary(diaryText);
+      } else if (isNo(text)) {
+        setPendingDiary("");
+        pendingDiaryRef.current = "";
+        setStatus("idle");
+        speak(tr.unclear);
+      } else {
+        speak(tr.diary_confirm.replace("{text}", diaryText));
+        setStatus("confirming_diary");
+      }
+      return;
+    }
+
+    const intent = detectIntent(text);
+    const response: VoiceResponse = buildResponse(intent, text, medicines, lang);
+
+    setResponseMeds(response.meds);
+
+    if (response.needsDiaryConfirm) {
+      setPendingDiary(text);
+      setStatus("confirming_diary");
+      speak(response.text);
+      return;
+    }
+
+    if (response.nearbyQuery) {
+      setPendingNearby(response.nearbyQuery);
+      speak(response.text);
+      return;
+    }
+
+    if (response.showReport) {
+      setShowReport(true);
+      loadDiary();
+      speak(response.text);
+      return;
+    }
+
+    speak(response.text);
+  }
+
+  async function saveDiary(text: string) {
+    setPendingDiary("");
+    pendingDiaryRef.current = "";
+    try {
+      await fetch("/api/diary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_text: text, english_summary: `Patient reported: ${text}` }),
+      });
+    } catch { /* ignore */ }
+    speak(tr.diary_saved);
+    setStatus("idle");
+  }
+
+  async function loadDiary() {
+    try {
+      const res = await fetch("/api/diary");
+      if (res.ok) {
+        const { entries } = await res.json();
+        setDiaryEntries(entries);
+      }
+    } catch { /* ignore */ }
+  }
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-orange-50">
+        <div className="text-center">
+          <div className="text-5xl animate-bounce mb-3">💊</div>
+          <p className="text-gray-500">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const isCaregiver = user.role === "caregiver";
+
+  return (
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-orange-50 to-white max-w-lg mx-auto">
+      {/* Header */}
+      <header className="flex items-center justify-between px-4 py-3 bg-white border-b border-orange-100 shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl">💊</span>
+          <div>
+            <p className="font-bold text-orange-600 leading-none">बोलो दावा</p>
+            <p className="text-xs text-gray-400">{user.name}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {isCaregiver && (
+            <span className="text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5">
+              Caregiver
+            </span>
+          )}
+          <button onClick={logout} className="text-sm text-gray-400 hover:text-gray-600 p-2">
+            {tr.logout}
+          </button>
+        </div>
+      </header>
+
+      {/* Main content */}
+      <main className="flex-1 flex flex-col px-4 pb-6 overflow-y-auto">
+
+        {/* Response / greeting area */}
+        <div className="mt-5 mb-4 min-h-[80px]">
+          {responseText ? (
+            <div className="card bg-orange-50 border-orange-200">
+              <p className="text-xl leading-relaxed text-gray-800 font-medium">{responseText}</p>
+            </div>
+          ) : (
+            <div className="card bg-orange-50 border-orange-200">
+              <p className="text-xl leading-relaxed text-gray-600">
+                {tr.greeting.replace("{name}", user.name)}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Medicine cards */}
+        {responseMeds.length > 0 && (
+          <div className="space-y-2 mb-4">
+            {responseMeds.map((m) => (
+              <MedicineCard key={m.id} medicine={m} lang={lang} />
+            ))}
+          </div>
+        )}
+
+        {/* Nearby open button */}
+        {pendingNearby && (
+          <a
+            href={pendingNearby}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary w-full text-center mb-4 inline-block"
+            onClick={() => setPendingNearby("")}
+          >
+            🗺 Google Maps mein dekho
+          </a>
+        )}
+
+        {/* Doctor Report */}
+        {showReport && (
+          <ReportPanel
+            medicines={medicines}
+            diaryEntries={diaryEntries}
+            userName={user.name}
+            onClose={() => setShowReport(false)}
+          />
+        )}
+
+        {/* All medicines panel */}
+        {showAllMeds && (
+          <div className="mb-4 space-y-2">
+            <h2 className="font-bold text-gray-700 text-lg">{tr.my_medicines}</h2>
+            {medicines
+              .filter((m) => m.confirmed)
+              .map((m) => (
+                <MedicineCard key={m.id} medicine={m} lang={lang} />
+              ))}
+            <button
+              onClick={() => setShowAllMeds(false)}
+              className="btn-secondary w-full mt-2"
+            >
+              Band karo ✕
+            </button>
+          </div>
+        )}
+
+        {/* Diary panel */}
+        {showDiary && (
+          <DiaryPanel entries={diaryEntries} onClose={() => setShowDiary(false)} />
+        )}
+
+        {/* Spacer to push mic to center */}
+        <div className="flex-1 min-h-[20px]" />
+
+        {/* Mic button */}
+        {!isCaregiver && (
+          <div className="flex flex-col items-center my-6">
+            <button
+              onClick={status === "idle" ? startListening : undefined}
+              disabled={status !== "idle" && status !== "speaking"}
+              aria-label="Mic button"
+              className={`
+                relative w-24 h-24 rounded-full shadow-xl flex items-center justify-center text-5xl
+                transition-all duration-200 active:scale-90
+                ${status === "listening"
+                  ? "bg-red-500 text-white pulse-ring"
+                  : status === "processing"
+                  ? "bg-yellow-400 text-white"
+                  : status === "speaking"
+                  ? "bg-green-500 text-white"
+                  : "bg-orange-500 text-white hover:bg-orange-400"}
+              `}
+            >
+              {status === "listening" ? "🎙" : status === "processing" ? "⏳" : status === "speaking" ? "🔊" : "🎙"}
+            </button>
+
+            <p className="text-sm text-gray-500 mt-3">
+              {status === "listening"
+                ? tr.mic_tap
+                : status === "processing"
+                ? "Samajh rahi hoon..."
+                : status === "speaking"
+                ? "Bol rahi hoon..."
+                : status === "confirming_diary"
+                ? "Haan ya nahi?"
+                : "Tap karke boliye"}
+            </p>
+          </div>
+        )}
+
+        {isCaregiver && (
+          <div className="text-center py-6 text-gray-500 text-sm">
+            👁 Caregiver view — read only
+          </div>
+        )}
+
+        {/* Replay + action row */}
+        <div className="flex gap-2 mb-4">
+          <button onClick={replayLast} className="btn-secondary flex-1 flex items-center justify-center gap-1">
+            🔁 <span className="text-sm">{tr.replay}</span>
+          </button>
+        </div>
+
+        {/* Quick action grid */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <button
+            onClick={() => {
+              setShowAllMeds(!showAllMeds);
+              setShowReport(false);
+              setShowDiary(false);
+            }}
+            className="btn-secondary flex flex-col items-center py-5 gap-1"
+          >
+            <span className="text-3xl">💊</span>
+            <span className="text-sm font-semibold">{tr.my_medicines}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              loadDiary();
+              setShowDiary(!showDiary);
+              setShowReport(false);
+              setShowAllMeds(false);
+            }}
+            className="btn-secondary flex flex-col items-center py-5 gap-1"
+          >
+            <span className="text-3xl">📔</span>
+            <span className="text-sm font-semibold">{tr.diary_label}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              const q = encodeURIComponent("diagnostic lab near me");
+              const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
+              window.open(url, "_blank");
+            }}
+            className="btn-secondary flex flex-col items-center py-5 gap-1"
+          >
+            <span className="text-3xl">🗺</span>
+            <span className="text-sm font-semibold">{tr.nearby_label}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              loadDiary();
+              setShowReport(!showReport);
+              setShowAllMeds(false);
+              setShowDiary(false);
+            }}
+            className="btn-secondary flex flex-col items-center py-5 gap-1"
+          >
+            <span className="text-3xl">📋</span>
+            <span className="text-sm font-semibold">{tr.report_label}</span>
+          </button>
+        </div>
+      </main>
+
+      {/* Disclaimer — always visible */}
+      <Disclaimer text={tr.disclaimer} />
+    </div>
+  );
+}
+
+// ── Sub-components ─────────────────────────────────────────────────────────
+
+function ReportPanel({
+  medicines,
+  diaryEntries,
+  userName,
+  onClose,
+}: {
+  medicines: Medicine[];
+  diaryEntries: Array<{ id: number; created_at: string; user_text: string }>;
+  userName: string;
+  onClose: () => void;
+}) {
+  const today = new Date().toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <div className="card mb-4 print:shadow-none">
+      <div className="flex justify-between items-start mb-3">
+        <div>
+          <h2 className="text-lg font-bold text-gray-800">Doctor Report</h2>
+          <p className="text-xs text-gray-500">
+            {userName} · {today}
+          </p>
+        </div>
+        <button onClick={onClose} className="text-gray-400 text-xl">✕</button>
+      </div>
+
+      <div className="border-t border-gray-100 pt-3 mb-3">
+        <h3 className="font-semibold text-gray-700 mb-2 text-sm uppercase tracking-wide">
+          Current Medicines
+        </h3>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-gray-500 border-b">
+              <th className="pb-1">Medicine</th>
+              <th className="pb-1">Purpose</th>
+              <th className="pb-1">Timing</th>
+            </tr>
+          </thead>
+          <tbody>
+            {medicines
+              .filter((m) => m.confirmed)
+              .map((m) => {
+                const times = [
+                  m.morning ? "Morning" : null,
+                  m.afternoon ? "Afternoon" : null,
+                  m.night ? "Night" : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ");
+                const food = m.after_food ? "After food" : "Before food";
+                return (
+                  <tr key={m.id} className="border-b border-gray-50">
+                    <td className="py-1.5 font-medium">{m.name}</td>
+                    <td className="py-1.5 text-gray-600">{m.purpose}</td>
+                    <td className="py-1.5 text-gray-500 text-xs">
+                      {times}, {food}
+                    </td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+      </div>
+
+      {diaryEntries.length > 0 && (
+        <div className="border-t border-gray-100 pt-3">
+          <h3 className="font-semibold text-gray-700 mb-2 text-sm uppercase tracking-wide">
+            Health Diary (last 30 days)
+          </h3>
+          <ul className="space-y-1">
+            {diaryEntries.slice(0, 10).map((e) => (
+              <li key={e.id} className="text-sm flex gap-2">
+                <span className="text-gray-400 shrink-0 text-xs pt-0.5">
+                  {new Date(e.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                </span>
+                <span className="text-gray-700">{e.user_text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="text-xs text-gray-400 mt-3 italic">
+        Generated by Bolo Dawa — AI may make errors. Verify with patient.
+      </p>
+    </div>
+  );
+}
+
+function DiaryPanel({
+  entries,
+  onClose,
+}: {
+  entries: Array<{ id: number; created_at: string; user_text: string }>;
+  onClose: () => void;
+}) {
+  return (
+    <div className="card mb-4">
+      <div className="flex justify-between items-center mb-3">
+        <h2 className="text-lg font-bold text-gray-800">📔 Health Diary</h2>
+        <button onClick={onClose} className="text-gray-400 text-xl">✕</button>
+      </div>
+      {entries.length === 0 ? (
+        <p className="text-gray-500 text-sm">Koi entry nahi hai abhi tak.</p>
+      ) : (
+        <ul className="space-y-3">
+          {entries.map((e) => (
+            <li key={e.id} className="border-b border-gray-100 pb-2">
+              <p className="text-xs text-gray-400 mb-0.5">
+                {new Date(e.created_at).toLocaleDateString("hi-IN", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </p>
+              <p className="text-gray-800">{e.user_text}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
