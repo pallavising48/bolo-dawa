@@ -55,6 +55,14 @@ export interface Translations {
   maps_btn: string;
   report_heading: string;
   diary_heading: string;
+  upload_btn: string;
+  upload_reading: string;
+  upload_error: string;
+  upload_confirm_speech: string;
+  upload_check_label: string;
+  upload_save_btn: string;
+  upload_saved: string;        // {n} placeholder
+  upload_heading: string;
 }
 
 export const T: Record<LangCode, Translations> = {
@@ -108,6 +116,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "नक्शे में देखें",
     report_heading: "डॉक्टर के लिए रिपोर्ट",
     diary_heading: "सेहत डायरी",
+    upload_btn: "पर्चा जोड़ें",
+    upload_reading: "पर्चा पढ़ रहे हैं...",
+    upload_error: "मुझे ये पर्चा पढ़ने में दिक्कत हो रही है। किसी घर वाले या फार्मासिस्ट से पूछिए।",
+    upload_confirm_speech: "मैंने ये दवाइयाँ पढ़ी हैं। कृपया एक बार जाँच लीजिए।",
+    upload_check_label: "मैंने सब जाँच लिया है",
+    upload_save_btn: "सहेजें",
+    upload_saved: "आपकी {n} नई दवाइयाँ जुड़ गई हैं।",
+    upload_heading: "दवाइयाँ जाँचिए",
   },
   bn: {
     greeting:
@@ -158,6 +174,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "মানচিত্রে দেখুন",
     report_heading: "ডাক্তারের জন্য রিপোর্ট",
     diary_heading: "স্বাস্থ্য ডায়েরি",
+    upload_btn: "প্রেসক্রিপশন যোগ করুন",
+    upload_reading: "প্রেসক্রিপশন পড়া হচ্ছে...",
+    upload_error: "আমি এই প্রেসক্রিপশনটি পড়তে পারছি না। কোনো পরিবারের সদস্য বা ফার্মাসিস্টকে জিজ্ঞেস করুন।",
+    upload_confirm_speech: "আমি এই ওষুধগুলি পড়েছি। একবার যাচাই করে নিন।",
+    upload_check_label: "আমি সব পরীক্ষা করে নিয়েছি",
+    upload_save_btn: "সংরক্ষণ করুন",
+    upload_saved: "আপনার {n}টি নতুন ওষুধ যোগ হয়েছে।",
+    upload_heading: "ওষুধ যাচাই করুন",
   },
   mr: {
     greeting:
@@ -207,6 +231,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "नकाशात पाहा",
     report_heading: "डॉक्टरांसाठी अहवाल",
     diary_heading: "आरोग्य डायरी",
+    upload_btn: "प्रिस्क्रिप्शन जोडा",
+    upload_reading: "प्रिस्क्रिप्शन वाचत आहे...",
+    upload_error: "मला हे प्रिस्क्रिप्शन वाचता येत नाही. कोणत्या घरच्या माणसाला किंवा फार्मासिस्टला विचारा.",
+    upload_confirm_speech: "मी ह्या औषधी वाचल्या आहेत. एकदा तपासून पहा.",
+    upload_check_label: "मी सर्व तपासले आहे",
+    upload_save_btn: "जतन करा",
+    upload_saved: "तुमच्या {n} नव्या औषधी जोडल्या गेल्या.",
+    upload_heading: "औषधी तपासा",
   },
   te: {
     greeting:
@@ -256,6 +288,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "మ్యాప్లో చూడండి",
     report_heading: "డాక్టర్ కోసం రిపోర్ట్",
     diary_heading: "ఆరోగ్య డైరీ",
+    upload_btn: "ప్రెస్క్రిప్షన్ జోడించు",
+    upload_reading: "ప్రెస్క్రిప్షన్ చదువుతున్నాము...",
+    upload_error: "నాకు ఈ ప్రెస్క్రిప్షన్ చదవడం కష్టంగా ఉంది. ఇంట్లో వారిని లేదా ఫార్మసిస్ట్‌ని అడగండి.",
+    upload_confirm_speech: "నేను ఈ మందులు చదివాను. దయచేసి ఒకసారి తనిఖీ చేయండి.",
+    upload_check_label: "నేను అన్నీ తనిఖీ చేశాను",
+    upload_save_btn: "సేవ్ చేయి",
+    upload_saved: "{n} కొత్త మందులు జోడించబడ్డాయి.",
+    upload_heading: "మందులు తనిఖీ చేయండి",
   },
   ta: {
     greeting:
@@ -305,6 +345,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "வரைபடத்தில் பாருங்கள்",
     report_heading: "மருத்துவருக்கான அறிக்கை",
     diary_heading: "உடல்நலக் குறிப்பேடு",
+    upload_btn: "மருந்துச் சீட்டு சேர்",
+    upload_reading: "மருந்துச் சீட்டு படிக்கிறது...",
+    upload_error: "இந்த மருந்துச் சீட்டைப் படிக்க முடியவில்லை. வீட்டினர் அல்லது மருந்தாளரிடம் கேளுங்கள்.",
+    upload_confirm_speech: "நான் இந்த மருந்துகளை படித்தேன். ஒருமுறை சரிபார்க்கவும்.",
+    upload_check_label: "அனைத்தையும் சரிபார்த்தேன்",
+    upload_save_btn: "சேமி",
+    upload_saved: "உங்கள் {n} புதிய மருந்துகள் சேர்க்கப்பட்டன.",
+    upload_heading: "மருந்துகளை சரிபார்க்கவும்",
   },
   gu: {
     greeting:
@@ -354,6 +402,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "નક્શામાં જુઓ",
     report_heading: "ડૉક્ટર માટે રિપોર્ટ",
     diary_heading: "આરોગ્ય ડાયરી",
+    upload_btn: "પ્રિસ્ક્રિપ્શન ઉમેરો",
+    upload_reading: "પ્રિસ્ક્રિપ્શન વાંચી રહ્યા છીએ...",
+    upload_error: "મને આ પ્રિસ્ક્રિપ્શન વાંચવામાં મુશ્કેલ છે. ઘરના કોઈ સભ્ય અથવા ફાર્માસિસ્ટને પૂછો.",
+    upload_confirm_speech: "મેં આ દવાઓ વાંચી છે. એકવાર ચકાસી લો.",
+    upload_check_label: "મેં બધું ચકાસ્યું છે",
+    upload_save_btn: "સાચવો",
+    upload_saved: "તમારી {n} નવી દવાઓ ઉમેરાઈ.",
+    upload_heading: "દવાઓ ચકાસો",
   },
   kn: {
     greeting:
@@ -403,6 +459,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ",
     report_heading: "ವೈದ್ಯರಿಗಾಗಿ ವರದಿ",
     diary_heading: "ಆರೋಗ್ಯ ದಿನಚರಿ",
+    upload_btn: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಸೇರಿಸಿ",
+    upload_reading: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಓದುತ್ತಿದ್ದೇವೆ...",
+    upload_error: "ನನಗೆ ಈ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಓದಲು ತೊಂದರೆ ಆಗುತ್ತಿದೆ. ಮನೆಯವರನ್ನು ಅಥವಾ ಫಾರ್ಮಸಿಸ್ಟ್‌ರನ್ನು ಕೇಳಿ.",
+    upload_confirm_speech: "ನಾನು ಈ ಔಷಧಗಳನ್ನು ಓದಿದ್ದೇನೆ. ದಯವಿಟ್ಟು ಒಮ್ಮೆ ತಪಾಸಣೆ ಮಾಡಿ.",
+    upload_check_label: "ನಾನು ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿದ್ದೇನೆ",
+    upload_save_btn: "ಉಳಿಸಿ",
+    upload_saved: "ನಿಮ್ಮ {n} ಹೊಸ ಔಷಧಗಳು ಸೇರಿಸಲ್ಪಟ್ಟಿವೆ.",
+    upload_heading: "ಔಷಧಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
   },
   ml: {
     greeting:
@@ -452,6 +516,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "ഭൂപടത്തിൽ കാണൂ",
     report_heading: "ഡോക്ടർക്കായി റിപ്പോർട്ട്",
     diary_heading: "ആരോഗ്യ ഡയറി",
+    upload_btn: "കുറിപ്പടി ചേർക്കൂ",
+    upload_reading: "കുറിപ്പടി വായിക്കുന്നു...",
+    upload_error: "ഈ കുറിപ്പടി വായിക്കാൻ ബുദ്ധിമുട്ടുണ്ട്. വീട്ടുകാരോടോ ഫാർമസിസ്റ്റിനോടോ ചോദിക്കൂ.",
+    upload_confirm_speech: "ഞാൻ ഈ മരുന്നുകൾ വായിച്ചു. ഒന്ന് പരിശോധിക്കൂ.",
+    upload_check_label: "ഞാൻ എല്ലാം പരിശോധിച്ചു",
+    upload_save_btn: "സേവ് ചെയ്യൂ",
+    upload_saved: "നിങ്ങളുടെ {n} പുതിയ മരുന്നുകൾ ചേർക്കപ്പെട്ടു.",
+    upload_heading: "മരുന്നുകൾ പരിശോധിക്കൂ",
   },
   en: {
     greeting:
@@ -503,6 +575,14 @@ export const T: Record<LangCode, Translations> = {
     maps_btn: "Open in Maps",
     report_heading: "Report for Doctor",
     diary_heading: "Health Diary",
+    upload_btn: "Add Prescription",
+    upload_reading: "Reading prescription...",
+    upload_error: "I am having trouble reading this prescription. Please ask a family member or pharmacist.",
+    upload_confirm_speech: "I have read these medicines. Please verify them once.",
+    upload_check_label: "I have verified everything",
+    upload_save_btn: "Save",
+    upload_saved: "{n} new medicines have been added.",
+    upload_heading: "Verify Medicines",
   },
 };
 
@@ -559,5 +639,25 @@ export const PURPOSE_MAP: Record<string, Partial<Record<LangCode, string>>> = {
     hi: "पेट और एसिडिटी की दवा", bn: "পেট ও অ্যাসিডিটির ওষুধ", mr: "पोट आणि आम्लपित्ताचे औषध",
     te: "కడుపు మందు", ta: "வயிறு மருந்து", gu: "પેટ ની દવા",
     kn: "ಹೊಟ್ಟೆ ಔಷಧ", ml: "വയറ്റ് മരുന്ന്", en: "Stomach & acidity medicine",
+  },
+  "Thyroid medicine": {
+    hi: "थायरॉइड की दवा", bn: "থাইরয়েডের ওষুধ", mr: "थायरॉइडचे औषध",
+    te: "థైరాయిడ్ మందు", ta: "தைராய்டு மருந்து", gu: "થાઇરોઇડ ની દવા",
+    kn: "ಥೈರಾಯ್ಡ್ ಔಷಧ", ml: "തൈറോയ്ഡ് മരുന്ന്", en: "Thyroid medicine",
+  },
+  "Pain medicine": {
+    hi: "दर्द की दवा", bn: "ব্যথার ওষুধ", mr: "वेदना कमी करण्याचे औषध",
+    te: "నొప్పి మందు", ta: "வலி மருந்து", gu: "દર્દ ની દવા",
+    kn: "ನೋವಿನ ಔಷಧ", ml: "വേദന മരുന്ന്", en: "Pain medicine",
+  },
+  "Antibiotic": {
+    hi: "संक्रमण की दवा", bn: "সংক্রমণের ওষুধ", mr: "संसर्ग विरोधी औषध",
+    te: "ఇన్ఫెక్షన్ మందు", ta: "தொற்று மருந்து", gu: "ચેપ ની દવા",
+    kn: "ಸೋಂಕಿನ ಔಷಧ", ml: "അണുബാധ മരുന്ന്", en: "Antibiotic",
+  },
+  "Vitamin / supplement": {
+    hi: "विटामिन और सप्लीमेंट", bn: "ভিটামিন ও সাপ্লিমেন্ট", mr: "जीवनसत्त्वे आणि सप्लिमेंट",
+    te: "విటమిన్ మందు", ta: "வைட்டமின் மருந்து", gu: "વિટામિન અને સપ્લિમેન્ટ",
+    kn: "ವಿಟಮಿನ್ ಔಷಧ", ml: "വൈറ്റമിൻ", en: "Vitamin / supplement",
   },
 };

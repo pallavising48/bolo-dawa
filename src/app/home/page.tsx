@@ -15,6 +15,25 @@ interface User {
   role: string;
 }
 
+interface ParsedMed {
+  name: string;
+  purpose: string;
+  dose: string;
+  morning: boolean;
+  afternoon: boolean;
+  night: boolean;
+  after_food: boolean;
+  duration: string;
+  confidence: {
+    name: "high" | "medium" | "low";
+    purpose: "high" | "medium" | "low";
+    dose: "high" | "medium" | "low";
+    timing: "high" | "medium" | "low";
+    after_food: "high" | "medium" | "low";
+    duration: "high" | "medium" | "low";
+  };
+}
+
 type AppStatus =
   | "idle"
   | "listening"
@@ -43,6 +62,12 @@ export default function HomePage() {
   const [showDiary, setShowDiary] = useState(false);
 
   const [responseLines, setResponseLines] = useState<string[]>([]);
+
+  const [uploadPhase, setUploadPhase] = useState<"idle" | "reading" | "confirming" | "saving">("idle");
+  const [geminiEnabled, setGeminiEnabled] = useState<boolean | null>(null);
+  const [parsedMeds, setParsedMeds] = useState<ParsedMed[]>([]);
+  const [uploadChecked, setUploadChecked] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -76,6 +101,12 @@ export default function HomePage() {
       if (medRes.ok) {
         const { medicines: m } = await medRes.json();
         setMedicines(m);
+      }
+
+      const gcRes = await fetch("/api/prescriptions/parse");
+      if (gcRes.ok) {
+        const { available } = await gcRes.json();
+        setGeminiEnabled(available);
       }
     })();
   }, [router]);
@@ -214,6 +245,92 @@ export default function HomePage() {
     recognition.start();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, speechLang, failedListens, status, medicines]);
+
+  async function resizeImage(file: File): Promise<Blob> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const MAX = 1200;
+        let { width, height } = img;
+        if (width > MAX || height > MAX) {
+          if (width > height) { height = Math.round(height * MAX / width); width = MAX; }
+          else { width = Math.round(width * MAX / height); height = MAX; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width; canvas.height = height;
+        canvas.getContext("2d")!.drawImage(img, 0, 0, width, height);
+        canvas.toBlob((blob) => resolve(blob!), "image/jpeg", 0.85);
+      };
+      img.src = url;
+    });
+  }
+
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = "";
+    clearAll();
+    setUploadPhase("reading");
+    speak(tr.upload_reading);
+    try {
+      const blob = await resizeImage(file);
+      const form = new FormData();
+      form.append("image", blob, "prescription.jpg");
+      const res = await fetch("/api/prescriptions/parse", { method: "POST", body: form });
+      if (!res.ok) {
+        setUploadPhase("idle");
+        speak(tr.upload_error);
+        return;
+      }
+      const data = await res.json();
+      if (!data.medicines?.length) {
+        setUploadPhase("idle");
+        speak(tr.upload_error);
+        return;
+      }
+      setParsedMeds(data.medicines as ParsedMed[]);
+      setUploadChecked(false);
+      setUploadPhase("confirming");
+      speak(tr.upload_confirm_speech);
+    } catch {
+      setUploadPhase("idle");
+      speak(tr.upload_error);
+    }
+  }
+
+  function updateParsedMed(index: number, field: keyof Omit<ParsedMed, "confidence">, value: string | boolean) {
+    setParsedMeds(meds => meds.map((m, i) => i === index ? { ...m, [field]: value } : m));
+  }
+
+  async function saveUploadedMeds() {
+    setUploadPhase("saving");
+    try {
+      const res = await fetch("/api/medicines", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsedMeds.map(m => ({
+          name: m.name, purpose: m.purpose, dose: m.dose,
+          morning: m.morning, afternoon: m.afternoon, night: m.night,
+          after_food: m.after_food, duration: m.duration,
+        }))),
+      });
+      if (!res.ok) throw new Error();
+      const { saved } = await res.json();
+      const medRes = await fetch("/api/medicines");
+      if (medRes.ok) {
+        const { medicines: m } = await medRes.json();
+        setMedicines(m);
+      }
+      setUploadPhase("idle");
+      setParsedMeds([]);
+      speak(tr.upload_saved.replace("{n}", String(saved)));
+    } catch {
+      setUploadPhase("idle");
+      speak(tr.upload_error);
+    }
+  }
 
   function processTranscript(text: string) {
     clearAll();
@@ -588,7 +705,56 @@ export default function HomePage() {
             <span className="text-sm font-semibold">{tr.report_label}</span>
           </button>
         </div>
+
+        {/* Upload prescription */}
+        <div className="mb-6">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={handleFileSelect}
+          />
+          {geminiEnabled === false ? (
+            <button disabled className="btn-secondary w-full flex items-center justify-center gap-2 opacity-40 cursor-not-allowed py-4">
+              <span className="text-2xl">📷</span>
+              <span className="font-semibold">{tr.upload_btn} (key not set)</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => fileRef.current?.click()}
+              disabled={uploadPhase !== "idle"}
+              className="btn-secondary w-full flex items-center justify-center gap-2 py-4 disabled:opacity-50"
+            >
+              <span className="text-2xl">📷</span>
+              <span className="font-semibold">{tr.upload_btn}</span>
+            </button>
+          )}
+        </div>
       </main>
+
+      {/* Upload reading overlay */}
+      {uploadPhase === "reading" && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex flex-col items-center justify-center gap-5">
+          <div className="text-6xl animate-spin">⏳</div>
+          <p className="text-white text-xl font-semibold text-center px-6">{tr.upload_reading}</p>
+        </div>
+      )}
+
+      {/* Upload confirmation overlay */}
+      {(uploadPhase === "confirming" || uploadPhase === "saving") && (
+        <UploadConfirmPanel
+          meds={parsedMeds}
+          checked={uploadChecked}
+          saving={uploadPhase === "saving"}
+          lang={lang}
+          onUpdate={updateParsedMed}
+          onCheck={setUploadChecked}
+          onSave={saveUploadedMeds}
+          onCancel={() => { setUploadPhase("idle"); setParsedMeds([]); }}
+        />
+      )}
 
       {/* Disclaimer — always visible */}
       <Disclaimer text={tr.disclaimer} />
@@ -690,6 +856,116 @@ function ReportPanel({
       <p className="text-xs text-gray-400 mt-3 italic">
         Generated by Bolo Dawa — AI may make errors. Verify with patient.
       </p>
+    </div>
+  );
+}
+
+function UploadConfirmPanel({
+  meds,
+  checked,
+  saving,
+  lang,
+  onUpdate,
+  onCheck,
+  onSave,
+  onCancel,
+}: {
+  meds: ParsedMed[];
+  checked: boolean;
+  saving: boolean;
+  lang: LangCode;
+  onUpdate: (i: number, field: keyof Omit<ParsedMed, "confidence">, value: string | boolean) => void;
+  onCheck: (v: boolean) => void;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  const tr = t(lang);
+  return (
+    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden">
+      <div className="sticky top-0 bg-white border-b border-gray-200 px-4 py-3 flex justify-between items-center shadow-sm">
+        <h2 className="font-bold text-gray-800 text-lg">📋 {tr.upload_heading}</h2>
+        <button onClick={onCancel} className="text-sm text-gray-500 hover:text-gray-700">{tr.close_btn}</button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        {meds.map((m, i) => (
+          <div key={i} className="border border-gray-200 rounded-xl p-3 bg-gray-50">
+            <FieldRow label="Medicine name" value={m.name} conf={m.confidence.name}
+              onChange={v => onUpdate(i, "name", v)} />
+            <FieldRow label="Purpose" value={m.purpose} conf={m.confidence.purpose}
+              onChange={v => onUpdate(i, "purpose", v)} />
+            <FieldRow label="Dose" value={m.dose} conf={m.confidence.dose}
+              onChange={v => onUpdate(i, "dose", v)} />
+            <div className={`mb-2 rounded-lg px-2 py-1.5 ${m.confidence.timing === "low" ? "bg-yellow-50 border border-yellow-400" : ""}`}>
+              <p className="text-xs text-gray-500 mb-1">Timing</p>
+              <div className="flex gap-3 text-sm">
+                {(["morning", "afternoon", "night"] as const).map(slot => (
+                  <label key={slot} className="flex items-center gap-1">
+                    <input type="checkbox" checked={m[slot] as boolean}
+                      onChange={e => onUpdate(i, slot, e.target.checked)} className="w-4 h-4" />
+                    <span className="capitalize">{slot}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className={`mb-2 rounded-lg px-2 py-1.5 ${m.confidence.after_food === "low" ? "bg-yellow-50 border border-yellow-400" : ""}`}>
+              <p className="text-xs text-gray-500 mb-1">When to take</p>
+              <div className="flex gap-3 text-sm">
+                {[true, false].map(af => (
+                  <label key={String(af)} className="flex items-center gap-1">
+                    <input type="radio" name={`af-${i}`} checked={m.after_food === af}
+                      onChange={() => onUpdate(i, "after_food", af)} />
+                    <span>{af ? "After food" : "Before food"}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <FieldRow label="Duration" value={m.duration} conf={m.confidence.duration}
+              onChange={v => onUpdate(i, "duration", v)} />
+          </div>
+        ))}
+      </div>
+
+      <div className="sticky bottom-0 bg-white border-t border-gray-200 px-4 py-3 space-y-2 shadow-sm">
+        <label className="flex items-start gap-2 text-sm cursor-pointer">
+          <input type="checkbox" checked={checked} onChange={e => onCheck(e.target.checked)}
+            className="w-5 h-5 mt-0.5 accent-orange-500" />
+          <span className="leading-snug">{tr.upload_check_label}</span>
+        </label>
+        <button
+          onClick={onSave}
+          disabled={!checked || saving}
+          className="btn-primary w-full disabled:opacity-40"
+        >
+          {saving ? "⏳ ..." : tr.upload_save_btn}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FieldRow({
+  label,
+  value,
+  conf,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  conf: "high" | "medium" | "low";
+  onChange: (v: string) => void;
+}) {
+  const isLow = conf === "low";
+  return (
+    <div className="mb-2">
+      <label className="text-xs text-gray-500">{label}</label>
+      <input
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        className={`w-full border rounded-lg px-2 py-1.5 text-sm outline-none focus:border-orange-400 ${
+          isLow ? "bg-yellow-50 border-yellow-400" : "bg-white border-gray-200"
+        }`}
+      />
     </div>
   );
 }
