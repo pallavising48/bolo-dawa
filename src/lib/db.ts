@@ -38,7 +38,8 @@ function initSchema(db: Database.Database) {
       name        TEXT NOT NULL,
       language    TEXT NOT NULL DEFAULT 'hi',
       role        TEXT NOT NULL DEFAULT 'user',
-      owner_id    INTEGER REFERENCES users(id)
+      owner_id    INTEGER REFERENCES users(id),
+      lang_setup  INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS medicines (
@@ -74,6 +75,13 @@ function initSchema(db: Database.Database) {
       status         TEXT NOT NULL DEFAULT 'pending'
     );
   `);
+
+  // Migration: add lang_setup column to existing databases
+  try {
+    db.exec("ALTER TABLE users ADD COLUMN lang_setup INTEGER NOT NULL DEFAULT 0");
+  } catch {
+    // Column already exists — ignore
+  }
 }
 
 function seedIfEmpty(db: Database.Database) {
@@ -186,6 +194,7 @@ export interface User {
   language: string;
   role: "user" | "caregiver";
   owner_id: number | null;
+  lang_setup: number;
 }
 
 export interface Medicine {

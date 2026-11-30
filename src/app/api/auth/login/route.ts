@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
   const db = getDb();
   const user = db
-    .prepare("SELECT id, username, name, language, role, password_hash FROM users WHERE username = ?")
+    .prepare("SELECT id, username, name, language, role, password_hash, lang_setup FROM users WHERE username = ?")
     .get(username) as
     | {
         id: number;
@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
         language: string;
         role: string;
         password_hash: string;
+        lang_setup: number;
       }
     | undefined;
 
@@ -34,7 +35,8 @@ export async function POST(req: NextRequest) {
 
   const res = NextResponse.json({
     ok: true,
-    user: { id: user.id, name: user.name, language: user.language, role: user.role },
+    redirect: user.lang_setup ? "/home" : "/setup",
+    user: { id: user.id, name: user.name, language: user.language, role: user.role, lang_setup: user.lang_setup },
   });
 
   res.cookies.set(COOKIE, token, {

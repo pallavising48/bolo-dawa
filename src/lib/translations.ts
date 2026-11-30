@@ -41,6 +41,15 @@ export interface Translations {
   care_label: string;
   logout: string;
   you_said: string;           // "आपने कहा:" — shown above response
+  one_tablet: string;
+  ongoing: string;
+  as_needed: string;
+  caregiver_view: string;
+  caregiver_badge: string;
+  choose_language: string;
+  tap_to_hear: string;
+  continue_btn: string;
+  type_question: string;
 }
 
 export const T: Record<LangCode, Translations> = {
@@ -78,8 +87,17 @@ export const T: Record<LangCode, Translations> = {
     login_button: "लॉगिन करें",
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
-    logout: "लॉगआउट",
+    logout: "बाहर निकलें",
     you_said: "आपने कहा:",
+    one_tablet: "१ गोली",
+    ongoing: "नियमित",
+    as_needed: "ज़रूरत पड़े तब",
+    caregiver_view: "देखभालकर्ता का दृश्य — केवल पढ़ने के लिए",
+    caregiver_badge: "देखभालकर्ता",
+    choose_language: "अपनी भाषा चुनिए",
+    tap_to_hear: "सुनने के लिए टैप करें",
+    continue_btn: "जारी रखें",
+    type_question: "सवाल टाइप करें",
   },
   bn: {
     greeting:
@@ -116,6 +134,15 @@ export const T: Record<LangCode, Translations> = {
     care_label: "Caregiver (Priya)",
     logout: "লগআউট",
     you_said: "আপনি বললেন:",
+    one_tablet: "১ টি ট্যাবলেট",
+    ongoing: "চলমান",
+    as_needed: "প্রয়োজনে",
+    caregiver_view: "পরিচর্যাকারীর দৃশ্য — শুধু পড়ার জন্য",
+    caregiver_badge: "পরিচর্যাকারী",
+    choose_language: "আপনার ভাষা বেছে নিন",
+    tap_to_hear: "শুনতে ট্যাপ করুন",
+    continue_btn: "এগিয়ে যান",
+    type_question: "প্রশ্ন টাইপ করুন",
   },
   mr: {
     greeting:
@@ -149,8 +176,17 @@ export const T: Record<LangCode, Translations> = {
     login_button: "लॉगिन करा",
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
-    logout: "लॉगआउट",
+    logout: "बाहेर पडा",
     you_said: "तुम्ही म्हणालात:",
+    one_tablet: "१ गोळी",
+    ongoing: "नियमित",
+    as_needed: "गरज असेल तेव्हा",
+    caregiver_view: "काळजीवाहकाचे दृश्य — फक्त वाचण्यासाठी",
+    caregiver_badge: "काळजीवाहक",
+    choose_language: "तुमची भाषा निवडा",
+    tap_to_hear: "ऐकण्यासाठी टॅप करा",
+    continue_btn: "पुढे जा",
+    type_question: "प्रश्न टाइप करा",
   },
   te: {
     greeting:
@@ -186,6 +222,15 @@ export const T: Record<LangCode, Translations> = {
     care_label: "Caregiver (Priya)",
     logout: "లాగ్అవుట్",
     you_said: "మీరు చెప్పారు:",
+    one_tablet: "1 మాత్ర",
+    ongoing: "కొనసాగుతోంది",
+    as_needed: "అవసరమైనప్పుడు",
+    caregiver_view: "సంరక్షకుని వీక్షణ — చదవడానికి మాత్రమే",
+    caregiver_badge: "సంరక్షకుడు",
+    choose_language: "మీ భాష ఎంచుకోండి",
+    tap_to_hear: "వినడానికి నొక్కండి",
+    continue_btn: "కొనసాగించండి",
+    type_question: "ప్రశ్న టైప్ చేయండి",
   },
   ta: {
     greeting:
@@ -221,6 +266,15 @@ export const T: Record<LangCode, Translations> = {
     care_label: "Caregiver (Priya)",
     logout: "வெளியேறு",
     you_said: "நீங்கள் சொன்னீர்கள்:",
+    one_tablet: "1 மாத்திரை",
+    ongoing: "தொடர்ந்து",
+    as_needed: "தேவைப்படும்போது",
+    caregiver_view: "பராமரிப்பாளர் பார்வை — படிக்க மட்டும்",
+    caregiver_badge: "பராமரிப்பாளர்",
+    choose_language: "உங்கள் மொழியை தேர்வு செய்யுங்கள்",
+    tap_to_hear: "கேட்க தட்டுங்கள்",
+    continue_btn: "தொடர்க",
+    type_question: "கேள்வி தட்டச்சு செய்யுங்கள்",
   },
   gu: {
     greeting:
@@ -254,8 +308,17 @@ export const T: Record<LangCode, Translations> = {
     login_button: "લૉગિન",
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
-    logout: "લૉગઆઉટ",
+    logout: "બહાર નીકળો",
     you_said: "આપે કહ્યું:",
+    one_tablet: "1 ગોળી",
+    ongoing: "ચાલુ",
+    as_needed: "જ્યારે જરૂર હોય",
+    caregiver_view: "સંભાળ-રાખનારાનો દૃષ્ટિ — ફક્ત વાંચવા માટે",
+    caregiver_badge: "સંભાળ-રાખનારા",
+    choose_language: "તમારી ભાષા પસંદ કરો",
+    tap_to_hear: "સાંભળવા ટૅપ કરો",
+    continue_btn: "આગળ જાઓ",
+    type_question: "સવાલ ટાઇપ કરો",
   },
   kn: {
     greeting:
@@ -289,8 +352,17 @@ export const T: Record<LangCode, Translations> = {
     login_button: "ಲಾಗಿನ್",
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
-    logout: "ಲಾಗ್‌ಔಟ್",
+    logout: "ಹೊರಗೆ ಹೋಗಿ",
     you_said: "ನೀವು ಹೇಳಿದಿರಿ:",
+    one_tablet: "1 ಮಾತ್ರೆ",
+    ongoing: "ನಿರಂತರ",
+    as_needed: "ಅಗತ್ಯ ಬಿದ್ದಾಗ",
+    caregiver_view: "ಆರೈಕೆದಾರ ದೃಶ್ಯ — ಓದಲು ಮಾತ್ರ",
+    caregiver_badge: "ಆರೈಕೆದಾರ",
+    choose_language: "ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ",
+    tap_to_hear: "ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+    continue_btn: "ಮುಂದುವರಿಸಿ",
+    type_question: "ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ",
   },
   ml: {
     greeting:
@@ -324,8 +396,17 @@ export const T: Record<LangCode, Translations> = {
     login_button: "ലോഗിൻ",
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
-    logout: "ലോഗ്‌ഔട്ട്",
+    logout: "പുറത്ത് കടക്കൂ",
     you_said: "നിങ്ങൾ പറഞ്ഞു:",
+    one_tablet: "1 ഗുളിക",
+    ongoing: "തുടരുന്നു",
+    as_needed: "ആവശ്യമുള്ളപ്പോൾ",
+    caregiver_view: "പരിചരിക്കുന്നയാളുടെ കാഴ്ച — വായിക്കാൻ മാത്രം",
+    caregiver_badge: "പരിചരിക്കുന്നയാൾ",
+    choose_language: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കൂ",
+    tap_to_hear: "കേൾക്കാൻ ടാപ്പ് ചെയ്യൂ",
+    continue_btn: "തുടരുക",
+    type_question: "ചോദ്യം ടൈപ്പ് ചെയ്യൂ",
   },
   en: {
     greeting:
@@ -361,8 +442,17 @@ export const T: Record<LangCode, Translations> = {
     login_button: "Login",
     demo_label: "Demo User (Ramesh Sharma)",
     care_label: "Caregiver (Priya)",
-    logout: "Logout",
+    logout: "Sign out",
     you_said: "You said:",
+    one_tablet: "1 tablet",
+    ongoing: "Ongoing",
+    as_needed: "As needed",
+    caregiver_view: "Caregiver view — read only",
+    caregiver_badge: "Caregiver",
+    choose_language: "Choose your language",
+    tap_to_hear: "Tap to hear a sample",
+    continue_btn: "Continue",
+    type_question: "Type a question",
   },
 };
 
@@ -397,3 +487,27 @@ export const LANG_NAMES: Record<LangCode, string> = {
 };
 
 export const ALL_LANGS: LangCode[] = ["hi", "en", "bn", "mr", "te", "ta", "gu", "kn", "ml"];
+
+/** Maps English purpose strings (from DB) to native script per language */
+export const PURPOSE_MAP: Record<string, Partial<Record<LangCode, string>>> = {
+  "Diabetes (sugar) medicine": {
+    hi: "शुगर की दवा", bn: "ডায়াবেটিসের ওষুধ", mr: "साखरेची औषध",
+    te: "షుగర్ మందు", ta: "சர்க்கரை மருந்து", gu: "ખાંડ ની દવા",
+    kn: "ಸಕ್ಕರೆ ಔಷಧ", ml: "പ്രമേഹ മരുന്ന്", en: "Diabetes medicine",
+  },
+  "Blood pressure medicine": {
+    hi: "बीपी की दवा", bn: "রক্তচাপের ওষুধ", mr: "रक्तदाबाचे औषध",
+    te: "బీపీ మందు", ta: "ரத்த அழுத்த மருந்து", gu: "BP ની દવા",
+    kn: "ರಕ್ತದೊತ್ತಡ ಔಷಧ", ml: "ബിപി മരുന്ന്", en: "Blood pressure medicine",
+  },
+  "Cholesterol medicine": {
+    hi: "कोलेस्ट्रॉल की दवा", bn: "কোলেস্টেরলের ওষুধ", mr: "कोलेस्टेरॉलचे औषध",
+    te: "కొలెస్ట్రాల్ మందు", ta: "கொலஸ்ட்ரால் மருந்து", gu: "કોલેસ્ટ્રોલ ની દવા",
+    kn: "ಕೊಲೆಸ್ಟ್ರಾಲ್ ಔಷಧ", ml: "കൊളസ്ട്രോൾ മരുന്ന്", en: "Cholesterol medicine",
+  },
+  "Stomach / acidity medicine": {
+    hi: "पेट और एसिडिटी की दवा", bn: "পেট ও অ্যাসিডিটির ওষুধ", mr: "पोट आणि आम्लपित्ताचे औषध",
+    te: "కడుపు మందు", ta: "வயிறு மருந்து", gu: "પેટ ની દવા",
+    kn: "ಹೊಟ್ಟೆ ಔಷಧ", ml: "വയറ്റ് മരുന്ന്", en: "Stomach & acidity medicine",
+  },
+};

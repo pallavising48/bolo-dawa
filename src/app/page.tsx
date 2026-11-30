@@ -20,7 +20,8 @@ export default function LoginPage() {
         body: JSON.stringify({ username: u, password: p }),
       });
       if (res.ok) {
-        router.push("/home");
+        const data = await res.json();
+        router.push(data.redirect || "/home");
       } else {
         setError("Wrong username or password. Please try again.");
       }

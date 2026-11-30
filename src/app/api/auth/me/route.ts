@@ -8,9 +8,9 @@ export async function GET() {
 
   const db = getDb();
   const user = db
-    .prepare("SELECT id, name, language, role FROM users WHERE id = ?")
+    .prepare("SELECT id, name, language, role, lang_setup FROM users WHERE id = ?")
     .get(session.userId) as
-    | { id: number; name: string; language: string; role: string }
+    | { id: number; name: string; language: string; role: string; lang_setup: number }
     | undefined;
 
   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });

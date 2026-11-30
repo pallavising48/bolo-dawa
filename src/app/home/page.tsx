@@ -34,6 +34,9 @@ export default function HomePage() {
   const [pendingNearby, setPendingNearby] = useState("");
   const [showReport, setShowReport] = useState(false);
   const [heardText, setHeardText] = useState("");
+  const [errorText, setErrorText] = useState("");
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const [keyboardText, setKeyboardText] = useState("");
   const [failedListens, setFailedListens] = useState(0);
   const [showAllMeds, setShowAllMeds] = useState(false);
   const [diaryEntries, setDiaryEntries] = useState<Array<{ id: number; created_at: string; user_text: string }>>([]);
@@ -82,6 +85,16 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, medicines.length]);
 
+  // Auto-speak medicine list when panel opens
+  useEffect(() => {
+    if (!showAllMeds || !user) return;
+    const confirmed = medicines.filter((m) => m.confirmed);
+    if (confirmed.length === 0) return;
+    const lines = confirmed.map((m) => m.name).join(", ");
+    speak(`${tr.my_medicines}: ${lines}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showAllMeds]);
+
   function speak(text: string, onEnd?: () => void) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -121,6 +134,8 @@ export default function HomePage() {
     setStatus("listening");
     setResponseText(tr.mic_tap);
     setResponseMeds([]);
+    setHeardText("");
+    setErrorText("");
 
     const recognition = new SR();
     recognition.lang = speechLang;
@@ -142,8 +157,10 @@ export default function HomePage() {
       processTranscript(transcript);
     };
 
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
       clearTimeout(silenceTimerRef.current!);
+      const errCode = (event as unknown as { error?: string }).error ?? "unknown";
+      setErrorText(`Speech error: ${errCode}`);
       const newFails = failedListens + 1;
       setFailedListens(newFails);
 
@@ -189,6 +206,7 @@ export default function HomePage() {
     }
 
     const intent = detectIntent(text);
+    console.log("[Bolo Dawa] heard:", text, "| intent:", intent, "| lang:", lang);
     const response: VoiceResponse = buildResponse(intent, text, medicines, lang);
 
     setResponseMeds(response.meds);
@@ -240,6 +258,14 @@ export default function HomePage() {
     } catch { /* ignore */ }
   }
 
+  function submitKeyboard() {
+    const text = keyboardText.trim();
+    if (!text) return;
+    setKeyboardText("");
+    setShowKeyboard(false);
+    processTranscript(text);
+  }
+
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
@@ -272,7 +298,7 @@ export default function HomePage() {
         <div className="flex items-center gap-2">
           {isCaregiver && (
             <span className="text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5">
-              Caregiver
+              {tr.caregiver_badge}
             </span>
           )}
           <button onClick={logout} className="text-sm text-gray-400 hover:text-gray-600 p-2">
@@ -286,10 +312,15 @@ export default function HomePage() {
 
         {/* Response / greeting area */}
         <div className="mt-5 mb-4 min-h-[80px]">
-          {heardText && (
-            <p className="text-xs text-gray-400 italic mb-1 px-1">
-              {tr.you_said} &ldquo;{heardText}&rdquo;
-            </p>
+          <p className="text-xs text-gray-400 italic mb-1 px-1 min-h-[1.25rem]">
+            {status === "listening"
+              ? "🎙 ..."
+              : heardText
+              ? `${tr.you_said} "${heardText}"`
+              : ""}
+          </p>
+          {errorText && (
+            <p className="text-xs text-red-400 italic mb-1 px-1">⚠ {errorText}</p>
           )}
           {responseText ? (
             <div className="card bg-orange-50 border-orange-200">
@@ -365,24 +396,35 @@ export default function HomePage() {
         {/* Mic button */}
         {!isCaregiver && (
           <div className="flex flex-col items-center my-6">
-            <button
-              onClick={status === "idle" ? startListening : undefined}
-              disabled={status !== "idle" && status !== "speaking"}
-              aria-label="Mic button"
-              className={`
-                relative w-24 h-24 rounded-full shadow-xl flex items-center justify-center text-5xl
-                transition-all duration-200 active:scale-90
-                ${status === "listening"
-                  ? "bg-red-500 text-white pulse-ring"
-                  : status === "processing"
-                  ? "bg-yellow-400 text-white"
-                  : status === "speaking"
-                  ? "bg-green-500 text-white"
-                  : "bg-orange-500 text-white hover:bg-orange-400"}
-              `}
-            >
-              {status === "listening" ? "🎙" : status === "processing" ? "⏳" : status === "speaking" ? "🔊" : "🎙"}
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={status === "idle" ? startListening : undefined}
+                disabled={status !== "idle" && status !== "speaking"}
+                aria-label="Mic button"
+                className={`
+                  relative w-24 h-24 rounded-full shadow-xl flex items-center justify-center text-5xl
+                  transition-all duration-200 active:scale-90
+                  ${status === "listening"
+                    ? "bg-red-500 text-white pulse-ring"
+                    : status === "processing"
+                    ? "bg-yellow-400 text-white"
+                    : status === "speaking"
+                    ? "bg-green-500 text-white"
+                    : "bg-orange-500 text-white hover:bg-orange-400"}
+                `}
+              >
+                {status === "listening" ? "🎙" : status === "processing" ? "⏳" : status === "speaking" ? "🔊" : "🎙"}
+              </button>
+
+              {/* Keyboard toggle */}
+              <button
+                onClick={() => setShowKeyboard(!showKeyboard)}
+                className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-xl hover:bg-gray-200 active:scale-95 transition-transform"
+                aria-label="Type question"
+              >
+                ⌨️
+              </button>
+            </div>
 
             <p className="text-sm text-gray-500 mt-3">
               {status === "listening"
@@ -395,12 +437,32 @@ export default function HomePage() {
                 ? "🎙"
                 : tr.mic_tap.replace("...", "")}
             </p>
+
+            {/* Keyboard input */}
+            {showKeyboard && (
+              <div className="w-full mt-3 flex gap-2">
+                <input
+                  className="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-base outline-none focus:border-orange-400"
+                  placeholder={tr.type_question}
+                  value={keyboardText}
+                  onChange={(e) => setKeyboardText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") submitKeyboard(); }}
+                  autoFocus
+                />
+                <button
+                  onClick={submitKeyboard}
+                  className="bg-orange-500 text-white rounded-xl px-4 py-2 font-medium active:scale-95"
+                >
+                  ➤
+                </button>
+              </div>
+            )}
           </div>
         )}
 
         {isCaregiver && (
           <div className="text-center py-6 text-gray-500 text-sm">
-            👁 Caregiver view — read only
+            👁 {tr.caregiver_view}
           </div>
         )}
 
