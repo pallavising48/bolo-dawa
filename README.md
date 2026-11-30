@@ -1,4 +1,4 @@
-# Bolo Dawa: बोलो दावा
+# Bolo Dawa: बोलो दवा
 
 > **Sehat mein bhi, beemari mein bhi.** Your voice-first medicine companion for India.
 

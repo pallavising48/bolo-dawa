@@ -7,12 +7,12 @@ import { ALL_LANGS, LANG_NAMES, SPEECH_LANG, T, type LangCode } from "@/lib/tran
 const SAMPLE_TEXTS: Record<LangCode, string> = {
   hi: "नमस्ते! मैं बोलो दवा हूँ।",
   bn: "নমস্কার! আমি বলো দাওয়া।",
-  mr: "नमस्ते! मी बोलो दावा आहे.",
-  te: "నమస్కారం! నేను బోలో దావా.",
-  ta: "வணக்கம்! நான் போலோ தாவா.",
+  mr: "नमस्ते! मी बोलो दवा आहे.",
+  te: "నమస్కారం! నేను బోలో దవా.",
+  ta: "வணக்கம்! நான் போலோ தவா.",
   gu: "નમસ્તે! હું બોલો દવા છું.",
-  kn: "ನಮಸ್ಕಾರ! ನಾನು ಬೋಲೋ ದಾವಾ.",
-  ml: "നമസ്കാരം! ഞാൻ ബോലോ ദാവ.",
+  kn: "ನಮಸ್ಕಾರ! ನಾನು ಬೋಲೋ ದವಾ.",
+  ml: "നമസ്കാരം! ഞാൻ ബോലോ ദവ.",
   en: "Hello! I am Bolo Dawa.",
 };
 
@@ -52,7 +52,7 @@ export default function SetupPage() {
         <div className="w-16 h-16 rounded-full bg-orange-500 flex items-center justify-center shadow-lg mb-3">
           <span className="text-3xl">💊</span>
         </div>
-        <h1 className="text-2xl font-bold text-orange-600">बोलो दावा</h1>
+        <h1 className="text-2xl font-bold text-orange-600">बोलो दवा</h1>
         <p className="text-base text-gray-600 mt-2 text-center">{tr.choose_language}</p>
         <p className="text-xs text-gray-400 mt-1 text-center">{tr.tap_to_hear}</p>
       </div>

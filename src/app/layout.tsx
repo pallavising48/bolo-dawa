@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Bolo Dawa: बोलो दावा",
+  title: "Bolo Dawa: बोलो दवा",
   description: "Sehat mein bhi, beemari mein bhi. आपका आवाज़ वाला दवाई साथी।",
 };
 

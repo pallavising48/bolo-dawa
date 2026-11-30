@@ -39,7 +39,7 @@ export default function LoginPage() {
         <div className="w-20 h-20 rounded-full bg-orange-500 flex items-center justify-center shadow-lg mb-3">
           <span className="text-4xl">💊</span>
         </div>
-        <h1 className="text-3xl font-bold text-orange-600">बोलो दावा</h1>
+        <h1 className="text-3xl font-bold text-orange-600">बोलो दवा</h1>
         <p className="text-sm text-gray-500 mt-1">सेहत में भी, बीमारी में भी</p>
       </div>
 

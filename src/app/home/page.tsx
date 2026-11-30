@@ -442,7 +442,7 @@ export default function HomePage() {
         <div className="flex items-center gap-2">
           <span className="text-2xl">💊</span>
           <div>
-            <p className="font-bold text-orange-600 leading-none">बोलो दावा</p>
+            <p className="font-bold text-orange-600 leading-none">बोलो दवा</p>
             <p className="text-xs text-gray-400">{user.name}</p>
           </div>
         </div>
