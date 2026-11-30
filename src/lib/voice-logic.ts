@@ -166,40 +166,50 @@ export function buildResponse(
       const meds = medsForTime("morning");
       if (meds.length === 0)
         return { text: `${tr.morning}: ${tr.no_medicines_now}`, meds: [] };
-      const lines = meds
-        .map((m) => `${m.name} (${purposeOf(m)}), ${m.after_food ? tr.after_food : tr.before_food}`)
-        .join(". ");
-      return { text: `${tr.morning} ${tr.meds_of_time} ${lines}.`, meds };
+      const displayLines = meds.map(
+        (m, i) => `${i + 1}. ${m.name}, ${purposeOf(m)}, ${m.dose}, ${m.after_food ? tr.after_food : tr.before_food}`
+      );
+      const spoken = meds.map(
+        (m) => `${m.name}, ${purposeOf(m)}, ${m.after_food ? tr.after_food : tr.before_food}`
+      ).join(". ");
+      return { text: `${tr.morning} ${tr.meds_of_time} ${spoken}.`, meds, displayLines };
     }
 
     case "afternoon": {
       const meds = medsForTime("afternoon");
       if (meds.length === 0)
         return { text: `${tr.afternoon}: ${tr.no_medicines_now}`, meds: [] };
-      const lines = meds
-        .map((m) => `${m.name} (${purposeOf(m)}), ${m.after_food ? tr.after_food : tr.before_food}`)
-        .join(". ");
-      return { text: `${tr.afternoon} ${tr.meds_of_time} ${lines}.`, meds };
+      const displayLines = meds.map(
+        (m, i) => `${i + 1}. ${m.name}, ${purposeOf(m)}, ${m.dose}, ${m.after_food ? tr.after_food : tr.before_food}`
+      );
+      const spoken = meds.map(
+        (m) => `${m.name}, ${purposeOf(m)}, ${m.after_food ? tr.after_food : tr.before_food}`
+      ).join(". ");
+      return { text: `${tr.afternoon} ${tr.meds_of_time} ${spoken}.`, meds, displayLines };
     }
 
     case "night": {
       const meds = medsForTime("night");
       if (meds.length === 0)
         return { text: `${tr.night}: ${tr.no_medicines_now}`, meds: [] };
-      const lines = meds
-        .map((m) => `${m.name} (${purposeOf(m)}), ${m.after_food ? tr.after_food : tr.before_food}`)
-        .join(". ");
-      return { text: `${tr.night} ${tr.meds_of_time} ${lines}.`, meds };
+      const displayLines = meds.map(
+        (m, i) => `${i + 1}. ${m.name}, ${purposeOf(m)}, ${m.dose}, ${m.after_food ? tr.after_food : tr.before_food}`
+      );
+      const spoken = meds.map(
+        (m) => `${m.name}, ${purposeOf(m)}, ${m.after_food ? tr.after_food : tr.before_food}`
+      ).join(". ");
+      return { text: `${tr.night} ${tr.meds_of_time} ${spoken}.`, meds, displayLines };
     }
 
     case "all": {
       if (medicines.length === 0)
         return { text: tr.no_medicines_now, meds: [] };
       const confirmed = medicines.filter((m) => m.confirmed);
-      const lines = confirmed
-        .map((m) => `${m.name}, ${purposeOf(m)}`)
-        .join(". ");
-      return { text: lines + ".", meds: confirmed };
+      const displayLines = confirmed.map(
+        (m, i) => `${i + 1}. ${m.name}, ${purposeOf(m)}, ${m.dose}, ${m.after_food ? tr.after_food : tr.before_food}`
+      );
+      const spoken = confirmed.map((m) => `${m.name}, ${purposeOf(m)}`).join(". ");
+      return { text: spoken + ".", meds: confirmed, displayLines };
     }
 
     case "diary":

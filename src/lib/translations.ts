@@ -54,6 +54,7 @@ export interface Translations {
   close_btn: string;
   maps_btn: string;
   report_heading: string;
+  diary_heading: string;
 }
 
 export const T: Record<LangCode, Translations> = {
@@ -106,6 +107,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "बंद करें",
     maps_btn: "नक्शे में देखें",
     report_heading: "डॉक्टर के लिए रिपोर्ट",
+    diary_heading: "सेहत डायरी",
   },
   bn: {
     greeting:
@@ -155,6 +157,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "বন্ধ করুন",
     maps_btn: "মানচিত্রে দেখুন",
     report_heading: "ডাক্তারের জন্য রিপোর্ট",
+    diary_heading: "স্বাস্থ্য ডায়েরি",
   },
   mr: {
     greeting:
@@ -203,6 +206,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "बंद करा",
     maps_btn: "नकाशात पाहा",
     report_heading: "डॉक्टरांसाठी अहवाल",
+    diary_heading: "आरोग्य डायरी",
   },
   te: {
     greeting:
@@ -251,6 +255,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "మూసివేయండి",
     maps_btn: "మ్యాప్లో చూడండి",
     report_heading: "డాక్టర్ కోసం రిపోర్ట్",
+    diary_heading: "ఆరోగ్య డైరీ",
   },
   ta: {
     greeting:
@@ -299,6 +304,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "மூடு",
     maps_btn: "வரைபடத்தில் பாருங்கள்",
     report_heading: "மருத்துவருக்கான அறிக்கை",
+    diary_heading: "உடல்நலக் குறிப்பேடு",
   },
   gu: {
     greeting:
@@ -347,6 +353,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "બંધ કરો",
     maps_btn: "નક્શામાં જુઓ",
     report_heading: "ડૉક્ટર માટે રિપોર્ટ",
+    diary_heading: "આરોગ્ય ડાયરી",
   },
   kn: {
     greeting:
@@ -395,6 +402,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "ಮುಚ್ಚಿರಿ",
     maps_btn: "ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ",
     report_heading: "ವೈದ್ಯರಿಗಾಗಿ ವರದಿ",
+    diary_heading: "ಆರೋಗ್ಯ ದಿನಚರಿ",
   },
   ml: {
     greeting:
@@ -443,6 +451,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "അടയ്ക്കൂ",
     maps_btn: "ഭൂപടത്തിൽ കാണൂ",
     report_heading: "ഡോക്ടർക്കായി റിപ്പോർട്ട്",
+    diary_heading: "ആരോഗ്യ ഡയറി",
   },
   en: {
     greeting:
@@ -493,6 +502,7 @@ export const T: Record<LangCode, Translations> = {
     close_btn: "Close",
     maps_btn: "Open in Maps",
     report_heading: "Report for Doctor",
+    diary_heading: "Health Diary",
   },
 };
 

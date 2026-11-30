@@ -139,6 +139,13 @@ export default function HomePage() {
     setPendingNearby("");
   }
 
+  function clearAll() {
+    clearResponse();
+    setShowAllMeds(false);
+    setShowReport(false);
+    setShowDiary(false);
+  }
+
   function replayLast() {
     if (lastResponseRef.current) speak(lastResponseRef.current);
   }
@@ -209,6 +216,7 @@ export default function HomePage() {
   }, [lang, speechLang, failedListens, status, medicines]);
 
   function processTranscript(text: string) {
+    clearAll();
     setStatus("processing");
     setHeardText(text);
     setFailedListens(0);
@@ -530,9 +538,8 @@ export default function HomePage() {
           <button
             onClick={() => {
               const willOpen = !showAllMeds;
+              clearAll();
               setShowAllMeds(willOpen);
-              setShowReport(false);
-              setShowDiary(false);
               if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
             className="btn-secondary flex flex-col items-center py-5 gap-1"
@@ -544,10 +551,9 @@ export default function HomePage() {
           <button
             onClick={() => {
               const willOpen = !showDiary;
-              loadDiary();
+              clearAll();
+              if (willOpen) loadDiary();
               setShowDiary(willOpen);
-              setShowReport(false);
-              setShowAllMeds(false);
               if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
             className="btn-secondary flex flex-col items-center py-5 gap-1"
@@ -571,10 +577,9 @@ export default function HomePage() {
           <button
             onClick={() => {
               const willOpen = !showReport;
-              loadDiary();
+              clearAll();
+              if (willOpen) loadDiary();
               setShowReport(willOpen);
-              setShowAllMeds(false);
-              setShowDiary(false);
               if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
             className="btn-secondary flex flex-col items-center py-5 gap-1"
@@ -702,7 +707,7 @@ function DiaryPanel({
   return (
     <div className="card mb-4">
       <div className="flex justify-between items-center mb-3">
-        <h2 className="text-lg font-bold text-gray-800">📔 Health Diary</h2>
+        <h2 className="text-lg font-bold text-gray-800">📔 {tr.diary_heading}</h2>
         <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">{tr.close_btn}</button>
       </div>
       {entries.length === 0 ? (
