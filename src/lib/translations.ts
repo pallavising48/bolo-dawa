@@ -58,6 +58,7 @@ export interface Translations {
   upload_btn: string;
   upload_reading: string;
   upload_error: string;
+  upload_error_generic: string;
   upload_confirm_speech: string;
   upload_check_label: string;
   upload_save_btn: string;
@@ -119,6 +120,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "पर्चा जोड़ें",
     upload_reading: "पर्चा पढ़ रहे हैं...",
     upload_error: "मुझे ये पर्चा पढ़ने में दिक्कत हो रही है। किसी घर वाले या फार्मासिस्ट से पूछिए।",
+    upload_error_generic: "कुछ गड़बड़ हो गई, फिर से कोशिश करें।",
     upload_confirm_speech: "मैंने ये दवाइयाँ पढ़ी हैं। कृपया एक बार जाँच लीजिए।",
     upload_check_label: "मैंने सब जाँच लिया है",
     upload_save_btn: "सहेजें",
@@ -177,6 +179,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "প্রেসক্রিপশন যোগ করুন",
     upload_reading: "প্রেসক্রিপশন পড়া হচ্ছে...",
     upload_error: "আমি এই প্রেসক্রিপশনটি পড়তে পারছি না। কোনো পরিবারের সদস্য বা ফার্মাসিস্টকে জিজ্ঞেস করুন।",
+    upload_error_generic: "কিছু সমস্যা হয়েছে, আবার চেষ্টা করুন।",
     upload_confirm_speech: "আমি এই ওষুধগুলি পড়েছি। একবার যাচাই করে নিন।",
     upload_check_label: "আমি সব পরীক্ষা করে নিয়েছি",
     upload_save_btn: "সংরক্ষণ করুন",
@@ -234,6 +237,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "प्रिस्क्रिप्शन जोडा",
     upload_reading: "प्रिस्क्रिप्शन वाचत आहे...",
     upload_error: "मला हे प्रिस्क्रिप्शन वाचता येत नाही. कोणत्या घरच्या माणसाला किंवा फार्मासिस्टला विचारा.",
+    upload_error_generic: "काहीतरी चुकले, पुन्हा प्रयत्न करा।",
     upload_confirm_speech: "मी ह्या औषधी वाचल्या आहेत. एकदा तपासून पहा.",
     upload_check_label: "मी सर्व तपासले आहे",
     upload_save_btn: "जतन करा",
@@ -291,6 +295,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "ప్రెస్క్రిప్షన్ జోడించు",
     upload_reading: "ప్రెస్క్రిప్షన్ చదువుతున్నాము...",
     upload_error: "నాకు ఈ ప్రెస్క్రిప్షన్ చదవడం కష్టంగా ఉంది. ఇంట్లో వారిని లేదా ఫార్మసిస్ట్‌ని అడగండి.",
+    upload_error_generic: "ఏదో తప్పు జరిగింది, మళ్ళీ ప్రయత్నించండి.",
     upload_confirm_speech: "నేను ఈ మందులు చదివాను. దయచేసి ఒకసారి తనిఖీ చేయండి.",
     upload_check_label: "నేను అన్నీ తనిఖీ చేశాను",
     upload_save_btn: "సేవ్ చేయి",
@@ -348,6 +353,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "மருந்துச் சீட்டு சேர்",
     upload_reading: "மருந்துச் சீட்டு படிக்கிறது...",
     upload_error: "இந்த மருந்துச் சீட்டைப் படிக்க முடியவில்லை. வீட்டினர் அல்லது மருந்தாளரிடம் கேளுங்கள்.",
+    upload_error_generic: "ஏதோ பிழை ஏற்பட்டது, மீண்டும் முயற்சிக்கவும்.",
     upload_confirm_speech: "நான் இந்த மருந்துகளை படித்தேன். ஒருமுறை சரிபார்க்கவும்.",
     upload_check_label: "அனைத்தையும் சரிபார்த்தேன்",
     upload_save_btn: "சேமி",
@@ -405,6 +411,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "પ્રિસ્ક્રિપ્શન ઉમેરો",
     upload_reading: "પ્રિસ્ક્રિપ્શન વાંચી રહ્યા છીએ...",
     upload_error: "મને આ પ્રિસ્ક્રિપ્શન વાંચવામાં મુશ્કેલ છે. ઘરના કોઈ સભ્ય અથવા ફાર્માસિસ્ટને પૂછો.",
+    upload_error_generic: "કંઈક ખોટું થઈ ગયું, ફરી પ્રયત્ન કરો.",
     upload_confirm_speech: "મેં આ દવાઓ વાંચી છે. એકવાર ચકાસી લો.",
     upload_check_label: "મેં બધું ચકાસ્યું છે",
     upload_save_btn: "સાચવો",
@@ -462,6 +469,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಸೇರಿಸಿ",
     upload_reading: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಓದುತ್ತಿದ್ದೇವೆ...",
     upload_error: "ನನಗೆ ಈ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಓದಲು ತೊಂದರೆ ಆಗುತ್ತಿದೆ. ಮನೆಯವರನ್ನು ಅಥವಾ ಫಾರ್ಮಸಿಸ್ಟ್‌ರನ್ನು ಕೇಳಿ.",
+    upload_error_generic: "ಏನೋ ತಪ್ಪಾಯಿತು, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     upload_confirm_speech: "ನಾನು ಈ ಔಷಧಗಳನ್ನು ಓದಿದ್ದೇನೆ. ದಯವಿಟ್ಟು ಒಮ್ಮೆ ತಪಾಸಣೆ ಮಾಡಿ.",
     upload_check_label: "ನಾನು ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿದ್ದೇನೆ",
     upload_save_btn: "ಉಳಿಸಿ",
@@ -519,6 +527,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "കുറിപ്പടി ചേർക്കൂ",
     upload_reading: "കുറിപ്പടി വായിക്കുന്നു...",
     upload_error: "ഈ കുറിപ്പടി വായിക്കാൻ ബുദ്ധിമുട്ടുണ്ട്. വീട്ടുകാരോടോ ഫാർമസിസ്റ്റിനോടോ ചോദിക്കൂ.",
+    upload_error_generic: "എന്തോ കുഴപ്പം സംഭവിച്ചു, വീണ്ടും ശ്രമിക്കൂ.",
     upload_confirm_speech: "ഞാൻ ഈ മരുന്നുകൾ വായിച്ചു. ഒന്ന് പരിശോധിക്കൂ.",
     upload_check_label: "ഞാൻ എല്ലാം പരിശോധിച്ചു",
     upload_save_btn: "സേവ് ചെയ്യൂ",
@@ -578,6 +587,7 @@ export const T: Record<LangCode, Translations> = {
     upload_btn: "Add Prescription",
     upload_reading: "Reading prescription...",
     upload_error: "I am having trouble reading this prescription. Please ask a family member or pharmacist.",
+    upload_error_generic: "Something went wrong, please try again.",
     upload_confirm_speech: "I have read these medicines. Please verify them once.",
     upload_check_label: "I have verified everything",
     upload_save_btn: "Save",

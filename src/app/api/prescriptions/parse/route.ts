@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 
 const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
 
 const PROMPT = `You are a medical prescription reader for Indian patients.
 Extract all medicines from this prescription image.
-Return ONLY a valid JSON array (no markdown, no extra text) with this structure per medicine:
+Return ONLY a valid JSON array (no markdown, no extra text, no code fences) with this structure per medicine:
 
 [{"name":"...","purpose":"...","dose":"...","morning":true,"afternoon":false,"night":true,"after_food":true,"duration":"...","confidence":{"name":"high","purpose":"medium","dose":"high","timing":"high","after_food":"high","duration":"low"}}]
 
@@ -20,6 +20,13 @@ Rules:
 - confidence: "high" if clearly readable, "medium" if somewhat clear, "low" if guessed or unclear
 - Return [] if the image is not a medical prescription or cannot be read at all.`;
 
+function stripCodeFences(text: string): string {
+  return text
+    .replace(/^```[a-z]*\s*/i, "")
+    .replace(/\s*```\s*$/i, "")
+    .trim();
+}
+
 export async function GET() {
   return NextResponse.json({ available: !!process.env.GEMINI_API_KEY });
 }
@@ -29,17 +36,23 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "key_not_set" }, { status: 503 });
+  if (!apiKey) {
+    console.error("[Gemini] GEMINI_API_KEY is not set in environment");
+    return NextResponse.json({ error: "key_not_set" }, { status: 503 });
+  }
 
   let formData: FormData;
   try {
     formData = await req.formData();
-  } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  } catch (err) {
+    console.error("[Gemini] Failed to parse form data:", err);
+    return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 
   const file = formData.get("image") as File | null;
-  if (!file) return NextResponse.json({ error: "No image" }, { status: 400 });
+  if (!file) return NextResponse.json({ error: "no_image" }, { status: 400 });
+
+  console.log(`[Gemini] Received image: ${file.name}, size=${file.size}, type=${file.type}`);
 
   const bytes = await file.arrayBuffer();
   const base64 = Buffer.from(bytes).toString("base64");
@@ -55,38 +68,60 @@ export async function POST(req: NextRequest) {
           { text: PROMPT },
           { inline_data: { mime_type: mimeType, data: base64 } },
         ]}],
-        generationConfig: { response_mime_type: "application/json", temperature: 0.1 },
+        generationConfig: {
+          response_mime_type: "application/json",
+          temperature: 0.1,
+        },
       }),
     });
   } catch (err) {
     console.error("[Gemini] Network error:", err);
-    return NextResponse.json({ error: "network_error" }, { status: 500 });
+    return NextResponse.json({ error: "network_error", detail: String(err) }, { status: 500 });
   }
 
   if (!geminiRes.ok) {
     const errText = await geminiRes.text();
-    console.error("[Gemini] API error:", geminiRes.status, errText);
-    return NextResponse.json({ error: "gemini_error" }, { status: 500 });
+    console.error(`[Gemini] API error ${geminiRes.status}:`, errText);
+    return NextResponse.json(
+      { error: "gemini_error", detail: `HTTP ${geminiRes.status}`, hint: errText.slice(0, 300) },
+      { status: 500 }
+    );
   }
 
   const data = await geminiRes.json();
   const rawText: string | undefined = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-  if (!rawText) return NextResponse.json({ error: "empty_response" }, { status: 500 });
+  console.log("[Gemini] Raw response:", rawText?.slice(0, 500));
 
+  if (!rawText) {
+    const finishReason = data.candidates?.[0]?.finishReason;
+    console.error("[Gemini] Empty response, finishReason:", finishReason, JSON.stringify(data).slice(0, 500));
+    return NextResponse.json({ error: "empty_response", detail: finishReason }, { status: 500 });
+  }
+
+  const cleaned = stripCodeFences(rawText);
   let medicines: unknown;
   try {
-    medicines = JSON.parse(rawText);
+    medicines = JSON.parse(cleaned);
   } catch {
-    const match = rawText.match(/\[[\s\S]*\]/);
-    if (!match) return NextResponse.json({ error: "parse_error" }, { status: 500 });
-    try { medicines = JSON.parse(match[0]); } catch {
-      return NextResponse.json({ error: "parse_error" }, { status: 500 });
+    const match = cleaned.match(/\[[\s\S]*\]/);
+    if (!match) {
+      console.error("[Gemini] Cannot find JSON array in:", cleaned.slice(0, 300));
+      return NextResponse.json({ error: "parse_error", detail: cleaned.slice(0, 200) }, { status: 500 });
+    }
+    try {
+      medicines = JSON.parse(match[0]);
+    } catch (err2) {
+      console.error("[Gemini] JSON parse failed:", err2, match[0].slice(0, 300));
+      return NextResponse.json({ error: "parse_error", detail: String(err2) }, { status: 500 });
     }
   }
 
-  if (!Array.isArray(medicines) || medicines.length === 0)
+  if (!Array.isArray(medicines) || medicines.length === 0) {
+    console.log("[Gemini] Returned empty or non-array:", medicines);
     return NextResponse.json({ error: "unreadable" }, { status: 422 });
+  }
 
+  console.log(`[Gemini] Parsed ${(medicines as unknown[]).length} medicines`);
   return NextResponse.json({ medicines });
 }

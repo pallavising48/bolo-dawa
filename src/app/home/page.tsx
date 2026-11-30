@@ -73,6 +73,7 @@ export default function HomePage() {
   const synthRef = useRef<SpeechSynthesisUtterance | null>(null);
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastResponseRef = useRef("");
+  const lastSpeakRef = useRef<{ text: string; time: number }>({ text: "", time: 0 });
   const responseAreaRef = useRef<HTMLDivElement>(null);
   // Use refs for values accessed inside recognition callbacks (avoid stale closures)
   const statusRef = useRef<AppStatus>("idle");
@@ -147,6 +148,9 @@ export default function HomePage() {
   function speak(rawText: string, onEnd?: () => void) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const cleanText = cleanForSpeech(rawText);
+    const now = Date.now();
+    if (cleanText === lastSpeakRef.current.text && now - lastSpeakRef.current.time < 2000) return;
+    lastSpeakRef.current = { text: cleanText, time: now };
     window.speechSynthesis.cancel();
     const utt = new SpeechSynthesisUtterance(cleanText);
     utt.lang = speechLang;
@@ -252,7 +256,7 @@ export default function HomePage() {
       const url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
-        const MAX = 1200;
+        const MAX = 1600;
         let { width, height } = img;
         if (width > MAX || height > MAX) {
           if (width > height) { height = Math.round(height * MAX / width); width = MAX; }
@@ -279,13 +283,19 @@ export default function HomePage() {
       const form = new FormData();
       form.append("image", blob, "prescription.jpg");
       const res = await fetch("/api/prescriptions/parse", { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        console.error("[Upload]", res.status, data.error, data.detail, data.hint);
         setUploadPhase("idle");
-        speak(tr.upload_error);
+        if (res.status === 422 || data.error === "unreadable") {
+          speak(tr.upload_error);
+        } else {
+          speak(tr.upload_error_generic);
+        }
         return;
       }
-      const data = await res.json();
       if (!data.medicines?.length) {
+        console.error("[Upload] Empty medicines array from Gemini");
         setUploadPhase("idle");
         speak(tr.upload_error);
         return;
@@ -294,9 +304,10 @@ export default function HomePage() {
       setUploadChecked(false);
       setUploadPhase("confirming");
       speak(tr.upload_confirm_speech);
-    } catch {
+    } catch (err) {
+      console.error("[Upload] Network or unexpected error:", err);
       setUploadPhase("idle");
-      speak(tr.upload_error);
+      speak(tr.upload_error_generic);
     }
   }
 
@@ -711,7 +722,7 @@ export default function HomePage() {
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             capture="environment"
             className="hidden"
             onChange={handleFileSelect}
