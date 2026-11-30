@@ -65,6 +65,7 @@ export default function HomePage() {
 
   const [uploadPhase, setUploadPhase] = useState<"idle" | "reading" | "confirming" | "saving">("idle");
   const [geminiEnabled, setGeminiEnabled] = useState<boolean | null>(null);
+  const [sarvamEnabled, setSarvamEnabled] = useState<boolean>(false);
   const [parsedMeds, setParsedMeds] = useState<ParsedMed[]>([]);
   const [uploadChecked, setUploadChecked] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -74,6 +75,8 @@ export default function HomePage() {
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastResponseRef = useRef("");
   const lastSpeakRef = useRef<{ text: string; time: number }>({ text: "", time: 0 });
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const responseAreaRef = useRef<HTMLDivElement>(null);
   // Use refs for values accessed inside recognition callbacks (avoid stale closures)
   const statusRef = useRef<AppStatus>("idle");
@@ -86,6 +89,21 @@ export default function HomePage() {
   const lang = (user?.language ?? "hi") as LangCode;
   const tr = t(lang);
   const speechLang = SPEECH_LANG[lang] ?? "hi-IN";
+
+  // Load browser voices and keep ref up to date
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    function populateVoices() {
+      const v = window.speechSynthesis.getVoices();
+      if (v.length) {
+        voicesRef.current = v;
+        console.log("[TTS] Voices loaded:", v.map(x => `${x.name}(${x.lang})`).join(", "));
+      }
+    }
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+    populateVoices();
+    return () => { window.speechSynthesis.onvoiceschanged = null; };
+  }, []);
 
   // Load user and medicines on mount
   useEffect(() => {
@@ -104,10 +122,17 @@ export default function HomePage() {
         setMedicines(m);
       }
 
-      const gcRes = await fetch("/api/prescriptions/parse");
+      const [gcRes, ttsRes] = await Promise.all([
+        fetch("/api/prescriptions/parse"),
+        fetch("/api/tts"),
+      ]);
       if (gcRes.ok) {
         const { available } = await gcRes.json();
         setGeminiEnabled(available);
+      }
+      if (ttsRes.ok) {
+        const { available } = await ttsRes.json();
+        setSarvamEnabled(available);
       }
     })();
   }, [router]);
@@ -145,26 +170,91 @@ export default function HomePage() {
       .trim();
   }
 
-  function speak(rawText: string, onEnd?: () => void) {
+  async function speak(rawText: string, onEnd?: () => void) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const cleanText = cleanForSpeech(rawText);
     const now = Date.now();
     if (cleanText === lastSpeakRef.current.text && now - lastSpeakRef.current.time < 2000) return;
     lastSpeakRef.current = { text: cleanText, time: now };
+
+    // Stop any ongoing speech or Sarvam audio
     window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(cleanText);
-    utt.lang = speechLang;
-    utt.rate = 0.88;
-    utt.pitch = 1.0;
-    synthRef.current = utt;
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+
     setResponseText(rawText);
     lastResponseRef.current = rawText;
     setStatus("speaking");
-    window.speechSynthesis.speak(utt);
-    utt.onend = () => {
-      setStatus("idle");
-      if (onEnd) onEnd();
+
+    // Find a browser voice that actually matches this language
+    const voices = voicesRef.current;
+    const voice = voices.find(v => v.lang === speechLang)
+      ?? voices.find(v => v.lang.startsWith(speechLang.split("-")[0]));
+
+    console.log(`[TTS] lang=${speechLang}, voices=${voices.length}, picked=${voice?.name ?? "none"}, sarvam=${sarvamEnabled}`);
+
+    if (voice) {
+      const utt = new SpeechSynthesisUtterance(cleanText);
+      utt.lang = speechLang;
+      utt.voice = voice;
+      utt.rate = 0.88;
+      utt.pitch = 1.0;
+      synthRef.current = utt;
+      window.speechSynthesis.speak(utt);
+      utt.onend = () => { setStatus("idle"); if (onEnd) onEnd(); };
+      return;
+    }
+
+    // No browser voice: try Sarvam (non-English only)
+    if (sarvamEnabled && lang !== "en") {
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: cleanText, lang: speechLang }),
+        });
+        if (res.ok) {
+          const { audio: audioB64 } = await res.json();
+          const audio = new Audio(`data:audio/wav;base64,${audioB64}`);
+          audioRef.current = audio;
+          audio.play();
+          audio.onended = () => { setStatus("idle"); audioRef.current = null; if (onEnd) onEnd(); };
+          return;
+        }
+        console.error("[TTS] Sarvam failed:", res.status);
+      } catch (err) {
+        console.error("[TTS] Sarvam error:", err);
+      }
+    }
+
+    // No browser voice and no Sarvam: fall back to English voice
+    const LANG_NAMES: Partial<Record<LangCode, string>> = {
+      hi: "Hindi", bn: "Bengali", mr: "Marathi", te: "Telugu",
+      ta: "Tamil", gu: "Gujarati", kn: "Kannada", ml: "Malayalam",
     };
+
+    if (lang !== "en") {
+      const langName = LANG_NAMES[lang] ?? lang;
+      setErrorText(`Voice in ${langName} isn't available on this device yet. Speaking in English.`);
+
+      const engVoice = voices.find(v => v.lang === "en-US")
+        ?? voices.find(v => v.lang === "en-GB")
+        ?? voices.find(v => v.lang.startsWith("en"));
+
+      if (engVoice) {
+        const utt = new SpeechSynthesisUtterance(cleanText);
+        utt.lang = "en-US";
+        utt.voice = engVoice;
+        utt.rate = 0.88;
+        utt.pitch = 1.0;
+        synthRef.current = utt;
+        window.speechSynthesis.speak(utt);
+        utt.onend = () => { setStatus("idle"); if (onEnd) onEnd(); };
+        return;
+      }
+    }
+
+    setStatus("idle");
+    if (onEnd) onEnd();
   }
 
   function clearResponse() {
@@ -175,6 +265,8 @@ export default function HomePage() {
   }
 
   function clearAll() {
+    window.speechSynthesis.cancel();
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     clearResponse();
     setShowAllMeds(false);
     setShowReport(false);
