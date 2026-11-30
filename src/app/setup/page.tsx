@@ -60,43 +60,49 @@ export default function SetupPage() {
       <div className="w-full max-w-sm mx-auto space-y-2 flex-1">
         {ALL_LANGS.map((lang) => {
           const isSelected = lang === selected;
+          const rowTr = T[lang];
           return (
-            <button
-              key={lang}
-              onClick={() => setSelected(lang)}
-              className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all ${
-                isSelected
-                  ? "border-orange-400 bg-orange-50 shadow-sm"
-                  : "border-gray-200 bg-white"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                {isSelected && <span className="text-orange-500">✓</span>}
-                {!isSelected && <span className="w-5" />}
-                <span className="text-lg font-medium text-gray-800">
-                  {LANG_NAMES[lang]}
-                </span>
-              </div>
+            <div key={lang}>
               <button
-                onClick={(e) => playSample(lang, e)}
-                className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 hover:bg-orange-200 active:scale-95 transition-transform shrink-0"
-                aria-label="Play sample"
+                onClick={() => setSelected(lang)}
+                className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all ${
+                  isSelected
+                    ? "border-orange-400 bg-orange-50 shadow-sm"
+                    : "border-gray-200 bg-white"
+                }`}
               >
-                🔊
+                <div className="flex items-center gap-3">
+                  {isSelected ? (
+                    <span className="text-orange-500 w-5 text-center">✓</span>
+                  ) : (
+                    <span className="w-5" />
+                  )}
+                  <span className="text-lg font-medium text-gray-800">
+                    {LANG_NAMES[lang]}
+                  </span>
+                </div>
+                <button
+                  onClick={(e) => playSample(lang, e)}
+                  className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 hover:bg-orange-200 active:scale-95 transition-transform shrink-0"
+                  aria-label="Play sample"
+                >
+                  🔊
+                </button>
               </button>
-            </button>
+
+              {/* Inline Continue button appears directly below the selected row */}
+              {isSelected && (
+                <button
+                  onClick={handleContinue}
+                  disabled={saving}
+                  className="btn-primary w-full mt-1 py-3 text-base"
+                >
+                  {saving ? "..." : rowTr.continue_btn}
+                </button>
+              )}
+            </div>
           );
         })}
-      </div>
-
-      <div className="w-full max-w-sm mx-auto mt-6">
-        <button
-          onClick={handleContinue}
-          disabled={saving}
-          className="btn-primary w-full text-lg py-4"
-        >
-          {saving ? "..." : tr.continue_btn}
-        </button>
       </div>
     </div>
   );

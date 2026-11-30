@@ -1,5 +1,5 @@
 import type { Medicine } from "./db";
-import { t, T, type LangCode } from "./translations";
+import { t, T, PURPOSE_MAP, type LangCode } from "./translations";
 
 export type TimePeriod = "morning" | "afternoon" | "night";
 
@@ -117,6 +117,7 @@ export interface VoiceResponse {
   needsDiaryConfirm?: boolean;
   nearbyQuery?: string;
   showReport?: boolean;
+  displayLines?: string[];
 }
 
 export function buildResponse(
@@ -127,6 +128,10 @@ export function buildResponse(
 ): VoiceResponse {
   const tr = t(lang);
   const time = getTimePeriod();
+  const lc = lang as LangCode;
+
+  const purposeOf = (m: Medicine) =>
+    PURPOSE_MAP[m.purpose]?.[lc] ?? m.purpose_local;
 
   const medsForTime = (tp: TimePeriod) =>
     medicines.filter((m) => {
@@ -144,13 +149,17 @@ export function buildResponse(
 
       const timeName = tr[time];
       const prefix = tr.current_prefix.replace("{time}", timeName);
-      const lines = meds
-        .map(
-          (m) =>
-            `${m.name} — ${m.purpose_local}, ${m.after_food ? tr.after_food : tr.before_food}`
-        )
-        .join(". ");
-      return { text: `${prefix} ${lines}.`, meds };
+
+      const displayLines = meds.map(
+        (m, i) =>
+          `${i + 1}. ${m.name}, ${purposeOf(m)}, ${m.dose}, ${m.after_food ? tr.after_food : tr.before_food}`
+      );
+
+      const spokenLines = meds.map(
+        (m) => `${m.name}, ${purposeOf(m)}, ${m.after_food ? tr.after_food : tr.before_food}`
+      ).join(". ");
+
+      return { text: `${prefix} ${spokenLines}.`, meds, displayLines };
     }
 
     case "morning": {
@@ -158,10 +167,7 @@ export function buildResponse(
       if (meds.length === 0)
         return { text: `${tr.morning}: ${tr.no_medicines_now}`, meds: [] };
       const lines = meds
-        .map(
-          (m) =>
-            `${m.name} (${m.purpose_local}), ${m.after_food ? tr.after_food : tr.before_food}`
-        )
+        .map((m) => `${m.name} (${purposeOf(m)}), ${m.after_food ? tr.after_food : tr.before_food}`)
         .join(". ");
       return { text: `${tr.morning} ${tr.meds_of_time} ${lines}.`, meds };
     }
@@ -171,10 +177,7 @@ export function buildResponse(
       if (meds.length === 0)
         return { text: `${tr.afternoon}: ${tr.no_medicines_now}`, meds: [] };
       const lines = meds
-        .map(
-          (m) =>
-            `${m.name} (${m.purpose_local}), ${m.after_food ? tr.after_food : tr.before_food}`
-        )
+        .map((m) => `${m.name} (${purposeOf(m)}), ${m.after_food ? tr.after_food : tr.before_food}`)
         .join(". ");
       return { text: `${tr.afternoon} ${tr.meds_of_time} ${lines}.`, meds };
     }
@@ -184,10 +187,7 @@ export function buildResponse(
       if (meds.length === 0)
         return { text: `${tr.night}: ${tr.no_medicines_now}`, meds: [] };
       const lines = meds
-        .map(
-          (m) =>
-            `${m.name} (${m.purpose_local}), ${m.after_food ? tr.after_food : tr.before_food}`
-        )
+        .map((m) => `${m.name} (${purposeOf(m)}), ${m.after_food ? tr.after_food : tr.before_food}`)
         .join(". ");
       return { text: `${tr.night} ${tr.meds_of_time} ${lines}.`, meds };
     }
@@ -195,11 +195,11 @@ export function buildResponse(
     case "all": {
       if (medicines.length === 0)
         return { text: tr.no_medicines_now, meds: [] };
-      const lines = medicines
-        .filter((m) => m.confirmed)
-        .map((m) => `${m.name} — ${m.purpose_local}`)
+      const confirmed = medicines.filter((m) => m.confirmed);
+      const lines = confirmed
+        .map((m) => `${m.name}, ${purposeOf(m)}`)
         .join(". ");
-      return { text: lines + ".", meds: medicines.filter((m) => m.confirmed) };
+      return { text: lines + ".", meds: confirmed };
     }
 
     case "diary":

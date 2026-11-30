@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import type { Medicine } from "@/lib/db";
 import { t, SPEECH_LANG, type LangCode } from "@/lib/translations";
-import { detectIntent, buildResponse, isYes, isNo, type VoiceResponse } from "@/lib/voice-logic";
+import { detectIntent, buildResponse, getTimePeriod, isYes, isNo, type VoiceResponse } from "@/lib/voice-logic";
 import MedicineCard from "@/components/MedicineCard";
 import Disclaimer from "@/components/Disclaimer";
 
@@ -42,10 +42,13 @@ export default function HomePage() {
   const [diaryEntries, setDiaryEntries] = useState<Array<{ id: number; created_at: string; user_text: string }>>([]);
   const [showDiary, setShowDiary] = useState(false);
 
+  const [responseLines, setResponseLines] = useState<string[]>([]);
+
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesisUtterance | null>(null);
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastResponseRef = useRef("");
+  const responseAreaRef = useRef<HTMLDivElement>(null);
   // Use refs for values accessed inside recognition callbacks (avoid stale closures)
   const statusRef = useRef<AppStatus>("idle");
   const pendingDiaryRef = useRef("");
@@ -90,28 +93,50 @@ export default function HomePage() {
     if (!showAllMeds || !user) return;
     const confirmed = medicines.filter((m) => m.confirmed);
     if (confirmed.length === 0) return;
-    const lines = confirmed.map((m) => m.name).join(", ");
-    speak(`${tr.my_medicines}: ${lines}`);
+    const names = confirmed.map((m) => m.name).join(", ");
+    speak(`${tr.open_meds} ${names}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showAllMeds]);
 
-  function speak(text: string, onEnd?: () => void) {
+  // Scroll response area into view after any new answer
+  useEffect(() => {
+    if (responseText || responseLines.length > 0) {
+      responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [responseText, responseLines.length]);
+
+  function cleanForSpeech(text: string): string {
+    return text
+      .replace(/\p{Extended_Pictographic}/gu, "")
+      .replace(/—/g, ",")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function speak(rawText: string, onEnd?: () => void) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const cleanText = cleanForSpeech(rawText);
     window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
+    const utt = new SpeechSynthesisUtterance(cleanText);
     utt.lang = speechLang;
     utt.rate = 0.88;
     utt.pitch = 1.0;
-    if (onEnd) utt.onend = onEnd;
     synthRef.current = utt;
-    setResponseText(text);
-    lastResponseRef.current = text;
+    setResponseText(rawText);
+    lastResponseRef.current = rawText;
     setStatus("speaking");
     window.speechSynthesis.speak(utt);
     utt.onend = () => {
       setStatus("idle");
       if (onEnd) onEnd();
     };
+  }
+
+  function clearResponse() {
+    setResponseText("");
+    setResponseLines([]);
+    setResponseMeds([]);
+    setPendingNearby("");
   }
 
   function replayLast() {
@@ -210,6 +235,7 @@ export default function HomePage() {
     const response: VoiceResponse = buildResponse(intent, text, medicines, lang);
 
     setResponseMeds(response.meds);
+    setResponseLines(response.displayLines ?? []);
 
     if (response.needsDiaryConfirm) {
       setPendingDiary(text);
@@ -311,7 +337,7 @@ export default function HomePage() {
       <main className="flex-1 flex flex-col px-4 pb-6 overflow-y-auto">
 
         {/* Response / greeting area */}
-        <div className="mt-5 mb-4 min-h-[80px]">
+        <div ref={responseAreaRef} className="mt-5 mb-4 min-h-[80px]">
           <p className="text-xs text-gray-400 italic mb-1 px-1 min-h-[1.25rem]">
             {status === "listening"
               ? "🎙 ..."
@@ -322,9 +348,24 @@ export default function HomePage() {
           {errorText && (
             <p className="text-xs text-red-400 italic mb-1 px-1">⚠ {errorText}</p>
           )}
-          {responseText ? (
+          {responseLines.length > 0 ? (
             <div className="card bg-orange-50 border-orange-200">
-              <p className="text-xl leading-relaxed text-gray-800 font-medium">{responseText}</p>
+              <div className="flex justify-between items-start mb-2">
+                <p className="text-base font-semibold text-gray-700">{tr.current_prefix.replace("{time}", tr[getTimePeriod()])}</p>
+                <button onClick={clearResponse} className="text-gray-400 text-sm hover:text-gray-600 ml-2 shrink-0">{tr.close_btn}</button>
+              </div>
+              <ol className="space-y-1">
+                {responseLines.map((line, i) => (
+                  <li key={i} className="text-base leading-snug text-gray-800">{line}</li>
+                ))}
+              </ol>
+            </div>
+          ) : responseText ? (
+            <div className="card bg-orange-50 border-orange-200">
+              <div className="flex justify-between items-start gap-2">
+                <p className="text-xl leading-relaxed text-gray-800 font-medium flex-1">{responseText}</p>
+                <button onClick={clearResponse} className="text-gray-400 text-sm hover:text-gray-600 shrink-0 mt-0.5">{tr.close_btn}</button>
+              </div>
             </div>
           ) : (
             <div className="card bg-orange-50 border-orange-200">
@@ -341,20 +382,28 @@ export default function HomePage() {
             {responseMeds.map((m) => (
               <MedicineCard key={m.id} medicine={m} lang={lang} />
             ))}
+            <button onClick={() => setResponseMeds([])} className="btn-secondary w-full text-sm py-2">
+              {tr.close_btn}
+            </button>
           </div>
         )}
 
         {/* Nearby open button */}
         {pendingNearby && (
-          <a
-            href={pendingNearby}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary w-full text-center mb-4 inline-block"
-            onClick={() => setPendingNearby("")}
-          >
-            🗺 Google Maps
-          </a>
+          <div className="mb-4 flex flex-col gap-2">
+            <a
+              href={pendingNearby}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary w-full text-center inline-block"
+              onClick={() => setPendingNearby("")}
+            >
+              🗺 {tr.maps_btn}
+            </a>
+            <button onClick={() => setPendingNearby("")} className="btn-secondary w-full text-sm py-2">
+              {tr.close_btn}
+            </button>
+          </div>
         )}
 
         {/* Doctor Report */}
@@ -363,6 +412,7 @@ export default function HomePage() {
             medicines={medicines}
             diaryEntries={diaryEntries}
             userName={user.name}
+            lang={lang}
             onClose={() => setShowReport(false)}
           />
         )}
@@ -370,24 +420,26 @@ export default function HomePage() {
         {/* All medicines panel */}
         {showAllMeds && (
           <div className="mb-4 space-y-2">
-            <h2 className="font-bold text-gray-700 text-lg">{tr.my_medicines}</h2>
+            <div className="flex justify-between items-center">
+              <h2 className="font-bold text-gray-700 text-lg">{tr.my_medicines}</h2>
+              <button onClick={() => setShowAllMeds(false)} className="text-sm text-gray-500 hover:text-gray-700">
+                {tr.close_btn}
+              </button>
+            </div>
             {medicines
               .filter((m) => m.confirmed)
               .map((m) => (
                 <MedicineCard key={m.id} medicine={m} lang={lang} />
               ))}
-            <button
-              onClick={() => setShowAllMeds(false)}
-              className="btn-secondary w-full mt-2"
-            >
-              ✕
+            <button onClick={() => setShowAllMeds(false)} className="btn-secondary w-full mt-2">
+              {tr.close_btn}
             </button>
           </div>
         )}
 
         {/* Diary panel */}
         {showDiary && (
-          <DiaryPanel entries={diaryEntries} onClose={() => setShowDiary(false)} />
+          <DiaryPanel entries={diaryEntries} lang={lang} onClose={() => setShowDiary(false)} />
         )}
 
         {/* Spacer to push mic to center */}
@@ -477,9 +529,11 @@ export default function HomePage() {
         <div className="grid grid-cols-2 gap-3 mb-4">
           <button
             onClick={() => {
-              setShowAllMeds(!showAllMeds);
+              const willOpen = !showAllMeds;
+              setShowAllMeds(willOpen);
               setShowReport(false);
               setShowDiary(false);
+              if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
             className="btn-secondary flex flex-col items-center py-5 gap-1"
           >
@@ -489,10 +543,12 @@ export default function HomePage() {
 
           <button
             onClick={() => {
+              const willOpen = !showDiary;
               loadDiary();
-              setShowDiary(!showDiary);
+              setShowDiary(willOpen);
               setShowReport(false);
               setShowAllMeds(false);
+              if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
             className="btn-secondary flex flex-col items-center py-5 gap-1"
           >
@@ -514,10 +570,12 @@ export default function HomePage() {
 
           <button
             onClick={() => {
+              const willOpen = !showReport;
               loadDiary();
-              setShowReport(!showReport);
+              setShowReport(willOpen);
               setShowAllMeds(false);
               setShowDiary(false);
+              if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
             className="btn-secondary flex flex-col items-center py-5 gap-1"
           >
@@ -539,13 +597,16 @@ function ReportPanel({
   medicines,
   diaryEntries,
   userName,
+  lang,
   onClose,
 }: {
   medicines: Medicine[];
   diaryEntries: Array<{ id: number; created_at: string; user_text: string }>;
   userName: string;
+  lang: LangCode;
   onClose: () => void;
 }) {
+  const tr = t(lang);
   const today = new Date().toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
@@ -554,14 +615,15 @@ function ReportPanel({
 
   return (
     <div className="card mb-4 print:shadow-none">
-      <div className="flex justify-between items-start mb-3">
+      <div className="flex justify-between items-start mb-1">
         <div>
+          <p className="text-sm font-semibold text-orange-600">{tr.report_heading}</p>
           <h2 className="text-lg font-bold text-gray-800">Doctor Report</h2>
           <p className="text-xs text-gray-500">
             {userName} · {today}
           </p>
         </div>
-        <button onClick={onClose} className="text-gray-400 text-xl">✕</button>
+        <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700 ml-2 mt-1 shrink-0">{tr.close_btn}</button>
       </div>
 
       <div className="border-t border-gray-100 pt-3 mb-3">
@@ -629,16 +691,19 @@ function ReportPanel({
 
 function DiaryPanel({
   entries,
+  lang,
   onClose,
 }: {
   entries: Array<{ id: number; created_at: string; user_text: string }>;
+  lang: LangCode;
   onClose: () => void;
 }) {
+  const tr = t(lang);
   return (
     <div className="card mb-4">
       <div className="flex justify-between items-center mb-3">
         <h2 className="text-lg font-bold text-gray-800">📔 Health Diary</h2>
-        <button onClick={onClose} className="text-gray-400 text-xl">✕</button>
+        <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">{tr.close_btn}</button>
       </div>
       {entries.length === 0 ? (
         <p className="text-gray-500 text-sm">—</p>

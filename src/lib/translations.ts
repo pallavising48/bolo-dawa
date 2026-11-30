@@ -50,6 +50,10 @@ export interface Translations {
   tap_to_hear: string;
   continue_btn: string;
   type_question: string;
+  open_meds: string;
+  close_btn: string;
+  maps_btn: string;
+  report_heading: string;
 }
 
 export const T: Record<LangCode, Translations> = {
@@ -70,7 +74,7 @@ export const T: Record<LangCode, Translations> = {
     diary_saved: "डायरी में लिख दिया।",
     report_ready: "रिपोर्ट तैयार है। डॉक्टर को यह स्क्रीन दिखाइए।",
     nearby_text:
-      "अच्छा लैब चुनने के लिए दूरी, रेटिंग और खुलने का समय देखिए।",
+      "अच्छा लैब चुनने के लिए दूरी, रेटिंग और खुलने का समय देखिए। नीचे 'नक्शे में देखें' बटन दबाइए।",
     key_not_set:
       "यह सुविधा अभी डेमो मोड में नहीं है।",
     doctor_ask: "डॉक्टर से पूछिए।",
@@ -98,6 +102,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "सुनने के लिए टैप करें",
     continue_btn: "जारी रखें",
     type_question: "सवाल टाइप करें",
+    open_meds: "ये रहीं आपकी दवाइयाँ, जो आपको लेनी हैं।",
+    close_btn: "बंद करें",
+    maps_btn: "नक्शे में देखें",
+    report_heading: "डॉक्टर के लिए रिपोर्ट",
   },
   bn: {
     greeting:
@@ -116,7 +124,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'আপনি বললেন, "{text}"। ডায়েরিতে লিখব?',
     diary_saved: "ডায়েরিতে লেখা হয়েছে।",
     report_ready: "রিপোর্ট তৈরি। ডাক্তারকে এই স্ক্রিন দেখান।",
-    nearby_text: "কাছের ল্যাব খুঁজুন।",
+    nearby_text: "ভালো ল্যাব বেছে নিতে দূরত্ব, রেটিং এবং খোলার সময় দেখুন। নিচে 'মানচিত্রে দেখুন' বোতামটি চাপুন।",
     key_not_set: "এই ফিচার ডেমো মোডে নেই।",
     doctor_ask: "ডাক্তারকে জিজ্ঞেস করুন।",
     replay: "আবার শুনুন",
@@ -143,6 +151,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "শুনতে ট্যাপ করুন",
     continue_btn: "এগিয়ে যান",
     type_question: "প্রশ্ন টাইপ করুন",
+    open_meds: "এই নিন আপনার ওষুধের তালিকা।",
+    close_btn: "বন্ধ করুন",
+    maps_btn: "মানচিত্রে দেখুন",
+    report_heading: "ডাক্তারের জন্য রিপোর্ট",
   },
   mr: {
     greeting:
@@ -160,7 +172,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'तुम्ही म्हणालात, "{text}". डायरीत लिहू का?',
     diary_saved: "डायरीत लिहिले.",
     report_ready: "रिपोर्ट तयार आहे. डॉक्टरांना हे स्क्रीन दाखवा.",
-    nearby_text: "जवळचे लॅब शोधा.",
+    nearby_text: "चांगली लॅब निवडण्यासाठी अंतर, रेटिंग आणि वेळ पाहा. खाली 'नकाशात पाहा' बटण दाबा.",
     key_not_set: "हे फीचर डेमो मोडमध्ये नाही.",
     doctor_ask: "डॉक्टरांना विचारा.",
     replay: "पुन्हा ऐका",
@@ -187,6 +199,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "ऐकण्यासाठी टॅप करा",
     continue_btn: "पुढे जा",
     type_question: "प्रश्न टाइप करा",
+    open_meds: "ह्या घ्या तुमच्या औषधींची यादी.",
+    close_btn: "बंद करा",
+    maps_btn: "नकाशात पाहा",
+    report_heading: "डॉक्टरांसाठी अहवाल",
   },
   te: {
     greeting:
@@ -204,7 +220,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'మీరు చెప్పారు, "{text}". డైరీలో రాయనా?',
     diary_saved: "డైరీలో రాయబడింది.",
     report_ready: "రిపోర్ట్ సిద్ధంగా ఉంది. డాక్టర్‌కు ఈ స్క్రీన్ చూపించండి.",
-    nearby_text: "దగ్గరలో ల్యాబ్ వెతకండి.",
+    nearby_text: "మంచి ల్యాబ్ ఎంచుకోవడానికి దూరం, రేటింగ్ చూడండి. 'మ్యాప్లో చూడండి' బటన్ నొక్కండి.",
     key_not_set: "ఈ ఫీచర్ డెమో మోడ్‌లో లేదు.",
     doctor_ask: "డాక్టర్‌ను అడగండి.",
     replay: "మళ్ళీ వినండి",
@@ -231,6 +247,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "వినడానికి నొక్కండి",
     continue_btn: "కొనసాగించండి",
     type_question: "ప్రశ్న టైప్ చేయండి",
+    open_meds: "మీకు తీసుకోవలసిన మందులు ఇవి.",
+    close_btn: "మూసివేయండి",
+    maps_btn: "మ్యాప్లో చూడండి",
+    report_heading: "డాక్టర్ కోసం రిపోర్ట్",
   },
   ta: {
     greeting:
@@ -248,7 +268,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'நீங்கள் சொன்னீர்கள், "{text}". டைரியில் எழுதவா?',
     diary_saved: "டைரியில் எழுதப்பட்டது.",
     report_ready: "அறிக்கை தயார். இந்த திரையை மருத்துவரிடம் காட்டுங்கள்.",
-    nearby_text: "அருகில் உள்ள ஆய்வகம் தேடுங்கள்.",
+    nearby_text: "நல்ல ஆய்வகம் தேர்வு செய்ய தூரம், மதிப்பீடு பாருங்கள். 'வரைபடத்தில் பாருங்கள்' பொத்தானை அழுத்துங்கள்.",
     key_not_set: "இந்த அம்சம் டெமோ பயன்முறையில் இல்லை.",
     doctor_ask: "மருத்துவரிடம் கேளுங்கள்.",
     replay: "மீண்டும் கேளுங்கள்",
@@ -275,6 +295,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "கேட்க தட்டுங்கள்",
     continue_btn: "தொடர்க",
     type_question: "கேள்வி தட்டச்சு செய்யுங்கள்",
+    open_meds: "நீங்கள் எடுக்க வேண்டிய மருந்துகள் இவை.",
+    close_btn: "மூடு",
+    maps_btn: "வரைபடத்தில் பாருங்கள்",
+    report_heading: "மருத்துவருக்கான அறிக்கை",
   },
   gu: {
     greeting:
@@ -292,7 +316,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'આપે કહ્યું, "{text}". ડાયરીમાં લખું?',
     diary_saved: "ડાયરીમાં લખ્યું.",
     report_ready: "રિપોર્ટ તૈયાર છે. ડૉક્ટરને આ સ્ક્રીન બતાવો.",
-    nearby_text: "નજીકની લેબ શોધો.",
+    nearby_text: "સારી લૅબ પસંદ કરવા અંતર, રેટિંગ જુઓ. 'નક્શામાં જુઓ' બટન દબાઓ.",
     key_not_set: "આ ફીચર ડેમો મોડમાં નથી.",
     doctor_ask: "ડૉક્ટરને પૂછો.",
     replay: "ફરી સાંભળો",
@@ -319,6 +343,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "સાંભળવા ટૅપ કરો",
     continue_btn: "આગળ જાઓ",
     type_question: "સવાલ ટાઇપ કરો",
+    open_meds: "આ રહ્યાં તમારે લેવાની દવા.",
+    close_btn: "બંધ કરો",
+    maps_btn: "નક્શામાં જુઓ",
+    report_heading: "ડૉક્ટર માટે રિપોર્ટ",
   },
   kn: {
     greeting:
@@ -336,7 +364,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'ನೀವು ಹೇಳಿದಿರಿ, "{text}". ಡೈರಿಯಲ್ಲಿ ಬರೆಯಲೇ?',
     diary_saved: "ಡೈರಿಯಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ.",
     report_ready: "ವರದಿ ಸಿದ್ಧ. ವೈದ್ಯರಿಗೆ ಈ ಪರದೆ ತೋರಿಸಿ.",
-    nearby_text: "ಹತ್ತಿರದ ಲ್ಯಾಬ್ ಹುಡುಕಿ.",
+    nearby_text: "ಉತ್ತಮ ಲ್ಯಾಬ್ ಆರಿಸಲು ದೂರ, ರೇಟಿಂಗ್ ನೋಡಿ. 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ' ಗುಂಡಿ ಒತ್ತಿ.",
     key_not_set: "ಈ ಫೀಚರ್ ಡೆಮೊ ಮೋಡ್‌ನಲ್ಲಿಲ್ಲ.",
     doctor_ask: "ವೈದ್ಯರನ್ನು ಕೇಳಿ.",
     replay: "ಮತ್ತೆ ಕೇಳಿ",
@@ -363,6 +391,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
     continue_btn: "ಮುಂದುವರಿಸಿ",
     type_question: "ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ",
+    open_meds: "ನೀವು ತೆಗೆದುಕೊಳ್ಳಬೇಕಾದ ಔಷಧ ಇವು.",
+    close_btn: "ಮುಚ್ಚಿರಿ",
+    maps_btn: "ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ",
+    report_heading: "ವೈದ್ಯರಿಗಾಗಿ ವರದಿ",
   },
   ml: {
     greeting:
@@ -380,7 +412,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'നിങ്ങൾ പറഞ്ഞു, "{text}". ഡയറിയിൽ എഴുതട്ടേ?',
     diary_saved: "ഡയറിയിൽ എഴുതി.",
     report_ready: "റിപ്പോർട്ട് തയ്യാർ. ഡോക്ടർക്ക് ഈ സ്ക്രീൻ കാണിക്കൂ.",
-    nearby_text: "അടുത്തുള്ള ലാബ് നോക്കൂ.",
+    nearby_text: "നല്ല ലാബ് തിരഞ്ഞെടുക്കാൻ ദൂരം, റേറ്റിംഗ് നോക്കൂ. 'ഭൂപടത്തിൽ കാണൂ' ബട്ടൺ ടാപ്പ് ചെയ്യൂ.",
     key_not_set: "ഈ ഫീച്ചർ ഡെമോ മോഡിൽ ഇല്ല.",
     doctor_ask: "ഡോക്ടറോട് ചോദിക്കൂ.",
     replay: "വീണ്ടും കേൾക്കൂ",
@@ -407,6 +439,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "കേൾക്കാൻ ടാപ്പ് ചെയ്യൂ",
     continue_btn: "തുടരുക",
     type_question: "ചോദ്യം ടൈപ്പ് ചെയ്യൂ",
+    open_meds: "ഇതാ നിങ്ങൾ കഴിക്കേണ്ട മരുന്നുകൾ.",
+    close_btn: "അടയ്ക്കൂ",
+    maps_btn: "ഭൂപടത്തിൽ കാണൂ",
+    report_heading: "ഡോക്ടർക്കായി റിപ്പോർട്ട്",
   },
   en: {
     greeting:
@@ -425,7 +461,7 @@ export const T: Record<LangCode, Translations> = {
     diary_confirm: 'You said, "{text}". Shall I save this in your diary?',
     diary_saved: "Saved to your diary.",
     report_ready: "Report is ready. Show this screen to your doctor.",
-    nearby_text: "Here are some options nearby. You can filter by distance, rating and opening hours.",
+    nearby_text: "To find a good lab, check distance, rating, and opening hours. Tap the 'Open in Maps' button below.",
     key_not_set:
       "This feature needs an API key. It is unavailable in demo mode.",
     doctor_ask: "Please consult your doctor.",
@@ -453,6 +489,10 @@ export const T: Record<LangCode, Translations> = {
     tap_to_hear: "Tap to hear a sample",
     continue_btn: "Continue",
     type_question: "Type a question",
+    open_meds: "Here are the medicines you need to take.",
+    close_btn: "Close",
+    maps_btn: "Open in Maps",
+    report_heading: "Report for Doctor",
   },
 };
 

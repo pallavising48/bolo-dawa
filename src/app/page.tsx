@@ -40,7 +40,7 @@ export default function LoginPage() {
           <span className="text-4xl">💊</span>
         </div>
         <h1 className="text-3xl font-bold text-orange-600">बोलो दावा</h1>
-        <p className="text-sm text-gray-500 mt-1">Sehat mein bhi, beemari mein bhi</p>
+        <p className="text-sm text-gray-500 mt-1">सेहत में भी, बीमारी में भी</p>
       </div>
 
       {/* Quick-login demo cards */}
