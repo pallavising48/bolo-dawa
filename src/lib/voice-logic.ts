@@ -99,12 +99,16 @@ export function detectIntent(text: string): Intent {
   if (NEARBY_RE.test(low)) return "nearby";
   if (REPORT_RE.test(low)) return "report";
   if (DIARY_RE.test(low)) return "diary";
-  if (ALL_RE.test(low)) return "all";
 
+  // "now/abhi" always means current time, checked before all-medicines so
+  // "abhi kaunsi dawa" routes to current instead of all
   const hasNow = NOW_RE.test(low);
-  if (MORNING_RE.test(low) && !hasNow) return "morning";
-  if (AFTERNOON_RE.test(low) && !hasNow) return "afternoon";
-  if (NIGHT_RE.test(low) && !hasNow) return "night";
+  if (hasNow) return "current";
+
+  if (ALL_RE.test(low)) return "all";
+  if (MORNING_RE.test(low)) return "morning";
+  if (AFTERNOON_RE.test(low)) return "afternoon";
+  if (NIGHT_RE.test(low)) return "night";
 
   if (CURRENT_RE.test(low)) return "current";
 

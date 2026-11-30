@@ -335,12 +335,12 @@ export default function HomePage() {
 
     recognition.onend = () => {
       clearTimeout(silenceTimerRef.current!);
-      if (status === "listening") setStatus("idle");
+      if (statusRef.current === "listening") setStatus("idle");
     };
 
     recognition.start();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, speechLang, failedListens, status, medicines]);
+  }, [lang, speechLang, failedListens, medicines]);
 
   async function resizeImage(file: File): Promise<Blob> {
     return new Promise((resolve) => {
@@ -435,6 +435,30 @@ export default function HomePage() {
     }
   }
 
+  function cleanDiaryText(raw: string): string {
+    const result = raw
+      // English
+      .replace(/^(update\s+(my\s+)?diary(\s+(that|with))?\s+|note(\s+down)?(\s+that)?\s+|write(\s+in\s+(my\s+)?diary)?(\s+that)?\s+|my\s+diary(\s+(says?|is))?\s+|record(\s+that)?\s+)/i, "")
+      // Romanized Hindi
+      .replace(/^(meri\s+diary\s+(mein|me)\s+(likh\s+do\s+|note\s+kar\s+)?|diary\s+mein\s+(likh\s+|note\s+)?(do\s+|kar(o)?\s+)?|note\s+kar(o)?\s+|likh\s+do\s+|apdate\s+karo\s+|update\s+karo?\s+)(ki\s+|ke\s+)?/i, "")
+      // Hindi Devanagari
+      .replace(/^(मेरी\s+डायरी\s+में\s+(लिखो\s+|लिख\s+दो\s+|नोट\s+करो\s+)?|डायरी\s+में\s+(लिखो\s+|लिख\s+दो\s+|नोट\s+करो\s+)?|नोट\s+करो\s+|लिख\s+दो\s+|अपडेट\s+करो\s+)(कि\s+|की\s+)?/i, "")
+      // Bengali
+      .replace(/^(আমার\s+ডায়েরিতে\s+|ডায়েরিতে\s+|নোট\s+করো\s+)(যে\s+)?/i, "")
+      // Marathi
+      .replace(/^(माझ्या\s+डायरीत\s+|डायरीत\s+|नोंद\s+कर\s+)(की\s+)?/i, "")
+      // Telugu
+      .replace(/^(నా\s+డైరీలో\s+|డైరీలో\s+)(అని\s+)?/i, "")
+      // Tamil
+      .replace(/^(என்\s+டைரியில்\s+|டைரியில்\s+)(என்று\s+)?/i, "")
+      // Kannada
+      .replace(/^(ನನ್ನ\s+ಡೈರಿಯಲ್ಲಿ\s+|ಡೈರಿಯಲ್ಲಿ\s+)(ಎಂದು\s+)?/i, "")
+      // Malayalam
+      .replace(/^(എന്റെ\s+ഡയറിയിൽ\s+|ഡയറിയിൽ\s+)(എന്ന്\s+)?/i, "")
+      .trim();
+    return result || raw;
+  }
+
   function processTranscript(text: string) {
     clearAll();
     setStatus("processing");
@@ -460,13 +484,14 @@ export default function HomePage() {
 
     const intent = detectIntent(text);
     console.log("[Bolo Dawa] heard:", text, "| intent:", intent, "| lang:", lang);
-    const response: VoiceResponse = buildResponse(intent, text, medicines, lang);
+    const diaryText = intent === "diary" ? cleanDiaryText(text) : text;
+    const response: VoiceResponse = buildResponse(intent, diaryText, medicines, lang);
 
     setResponseMeds(response.meds);
     setResponseLines(response.displayLines ?? []);
 
     if (response.needsDiaryConfirm) {
-      setPendingDiary(text);
+      setPendingDiary(diaryText);
       setStatus("confirming_diary");
       speak(response.text);
       return;
@@ -499,7 +524,7 @@ export default function HomePage() {
       });
     } catch { /* ignore */ }
     speak(tr.diary_saved);
-    setStatus("idle");
+    // speak() transitions status to speaking then idle via utt.onend; no extra setStatus needed
   }
 
   async function loadDiary() {
@@ -539,7 +564,7 @@ export default function HomePage() {
   const isCaregiver = user.role === "caregiver";
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-orange-50 to-white max-w-lg mx-auto">
+    <div className="h-screen flex flex-col bg-gradient-to-b from-orange-50 to-white max-w-lg mx-auto overflow-hidden">
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-3 bg-white border-b border-orange-100 shadow-sm">
         <div className="flex items-center gap-2">
@@ -561,8 +586,8 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Main content */}
-      <main className="flex-1 flex flex-col px-4 pb-6 overflow-y-auto">
+      {/* Scrollable content area */}
+      <main className="flex-1 overflow-y-auto px-4 py-4">
 
         {/* Response / greeting area */}
         <div ref={responseAreaRef} className="mt-5 mb-4 min-h-[80px]">
@@ -669,13 +694,14 @@ export default function HomePage() {
         {showDiary && (
           <DiaryPanel entries={diaryEntries} lang={lang} onClose={() => setShowDiary(false)} />
         )}
+      </main>
 
-        {/* Spacer to push mic to center */}
-        <div className="flex-1 min-h-[20px]" />
+      {/* Always-visible bottom controls */}
+      <div className="shrink-0 bg-white border-t border-orange-100 px-4 pb-6 pt-2 z-10">
 
         {/* Mic button */}
         {!isCaregiver && (
-          <div className="flex flex-col items-center my-6">
+          <div className="flex flex-col items-center my-3">
             <div className="flex items-center gap-4">
               <button
                 onClick={status === "idle" ? startListening : undefined}
@@ -762,10 +788,10 @@ export default function HomePage() {
               setShowAllMeds(willOpen);
               if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
-            className="btn-secondary flex flex-col items-center py-5 gap-1"
+            className="btn-secondary flex flex-col items-center py-3 gap-1"
           >
-            <span className="text-3xl">💊</span>
-            <span className="text-sm font-semibold">{tr.my_medicines}</span>
+            <span className="text-2xl">💊</span>
+            <span className="text-xs font-semibold">{tr.my_medicines}</span>
           </button>
 
           <button
@@ -776,10 +802,10 @@ export default function HomePage() {
               setShowDiary(willOpen);
               if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
-            className="btn-secondary flex flex-col items-center py-5 gap-1"
+            className="btn-secondary flex flex-col items-center py-3 gap-1"
           >
-            <span className="text-3xl">📔</span>
-            <span className="text-sm font-semibold">{tr.diary_label}</span>
+            <span className="text-2xl">📔</span>
+            <span className="text-xs font-semibold">{tr.diary_label}</span>
           </button>
 
           <button
@@ -788,10 +814,10 @@ export default function HomePage() {
               const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
               window.open(url, "_blank");
             }}
-            className="btn-secondary flex flex-col items-center py-5 gap-1"
+            className="btn-secondary flex flex-col items-center py-3 gap-1"
           >
-            <span className="text-3xl">🗺</span>
-            <span className="text-sm font-semibold">{tr.nearby_label}</span>
+            <span className="text-2xl">🗺</span>
+            <span className="text-xs font-semibold">{tr.nearby_label}</span>
           </button>
 
           <button
@@ -802,15 +828,15 @@ export default function HomePage() {
               setShowReport(willOpen);
               if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
             }}
-            className="btn-secondary flex flex-col items-center py-5 gap-1"
+            className="btn-secondary flex flex-col items-center py-3 gap-1"
           >
-            <span className="text-3xl">📋</span>
-            <span className="text-sm font-semibold">{tr.report_label}</span>
+            <span className="text-2xl">📋</span>
+            <span className="text-xs font-semibold">{tr.report_label}</span>
           </button>
         </div>
 
         {/* Upload prescription */}
-        <div className="mb-6">
+        <div className="mb-2">
           <input
             ref={fileRef}
             type="file"
@@ -835,7 +861,7 @@ export default function HomePage() {
             </button>
           )}
         </div>
-      </main>
+      </div>
 
       {/* Upload reading overlay */}
       {uploadPhase === "reading" && (

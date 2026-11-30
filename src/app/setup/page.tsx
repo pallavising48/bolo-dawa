@@ -35,11 +35,16 @@ export default function SetupPage() {
   async function handleContinue() {
     setSaving(true);
     try {
-      await fetch("/api/auth/language", {
+      const res = await fetch("/api/auth/language", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ language: selected }),
       });
+      if (!res.ok) {
+        console.error("[Setup] language save failed:", res.status);
+        setSaving(false);
+        return;
+      }
       router.push("/home");
     } catch {
       setSaving(false);
