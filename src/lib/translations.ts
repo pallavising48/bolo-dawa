@@ -40,7 +40,7 @@ export interface Translations {
   demo_label: string;
   care_label: string;
   logout: string;
-  you_said: string;           // "आपने कहा:" — shown above response
+  you_said: string;           // "आपने कहा:" shown above response
   one_tablet: string;
   ongoing: string;
   as_needed: string;
@@ -105,7 +105,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "१ गोली",
     ongoing: "नियमित",
     as_needed: "ज़रूरत पड़े तब",
-    caregiver_view: "देखभालकर्ता का दृश्य — केवल पढ़ने के लिए",
+    caregiver_view: "देखभालकर्ता का दृश्य: केवल पढ़ने के लिए",
     caregiver_badge: "देखभालकर्ता",
     choose_language: "अपनी भाषा चुनिए",
     tap_to_hear: "सुनने के लिए टैप करें",
@@ -163,7 +163,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "১ টি ট্যাবলেট",
     ongoing: "চলমান",
     as_needed: "প্রয়োজনে",
-    caregiver_view: "পরিচর্যাকারীর দৃশ্য — শুধু পড়ার জন্য",
+    caregiver_view: "পরিচর্যাকারীর দৃশ্য: শুধু পড়ার জন্য",
     caregiver_badge: "পরিচর্যাকারী",
     choose_language: "আপনার ভাষা বেছে নিন",
     tap_to_hear: "শুনতে ট্যাপ করুন",
@@ -220,7 +220,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "१ गोळी",
     ongoing: "नियमित",
     as_needed: "गरज असेल तेव्हा",
-    caregiver_view: "काळजीवाहकाचे दृश्य — फक्त वाचण्यासाठी",
+    caregiver_view: "काळजीवाहकाचे दृश्य: फक्त वाचण्यासाठी",
     caregiver_badge: "काळजीवाहक",
     choose_language: "तुमची भाषा निवडा",
     tap_to_hear: "ऐकण्यासाठी टॅप करा",
@@ -277,7 +277,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "1 మాత్ర",
     ongoing: "కొనసాగుతోంది",
     as_needed: "అవసరమైనప్పుడు",
-    caregiver_view: "సంరక్షకుని వీక్షణ — చదవడానికి మాత్రమే",
+    caregiver_view: "సంరక్షకుని వీక్షణ: చదవడానికి మాత్రమే",
     caregiver_badge: "సంరక్షకుడు",
     choose_language: "మీ భాష ఎంచుకోండి",
     tap_to_hear: "వినడానికి నొక్కండి",
@@ -334,7 +334,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "1 மாத்திரை",
     ongoing: "தொடர்ந்து",
     as_needed: "தேவைப்படும்போது",
-    caregiver_view: "பராமரிப்பாளர் பார்வை — படிக்க மட்டும்",
+    caregiver_view: "பராமரிப்பாளர் பார்வை: படிக்க மட்டும்",
     caregiver_badge: "பராமரிப்பாளர்",
     choose_language: "உங்கள் மொழியை தேர்வு செய்யுங்கள்",
     tap_to_hear: "கேட்க தட்டுங்கள்",
@@ -391,7 +391,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "1 ગોળી",
     ongoing: "ચાલુ",
     as_needed: "જ્યારે જરૂર હોય",
-    caregiver_view: "સંભાળ-રાખનારાનો દૃષ્ટિ — ફક્ત વાંચવા માટે",
+    caregiver_view: "સંભાળ-રાખનારાનો દૃષ્ટિ: ફક્ત વાંચવા માટે",
     caregiver_badge: "સંભાળ-રાખનારા",
     choose_language: "તમારી ભાષા પસંદ કરો",
     tap_to_hear: "સાંભળવા ટૅપ કરો",
@@ -448,7 +448,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "1 ಮಾತ್ರೆ",
     ongoing: "ನಿರಂತರ",
     as_needed: "ಅಗತ್ಯ ಬಿದ್ದಾಗ",
-    caregiver_view: "ಆರೈಕೆದಾರ ದೃಶ್ಯ — ಓದಲು ಮಾತ್ರ",
+    caregiver_view: "ಆರೈಕೆದಾರ ದೃಶ್ಯ: ಓದಲು ಮಾತ್ರ",
     caregiver_badge: "ಆರೈಕೆದಾರ",
     choose_language: "ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ",
     tap_to_hear: "ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
@@ -505,7 +505,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "1 ഗുളിക",
     ongoing: "തുടരുന്നു",
     as_needed: "ആവശ്യമുള്ളപ്പോൾ",
-    caregiver_view: "പരിചരിക്കുന്നയാളുടെ കാഴ്ച — വായിക്കാൻ മാത്രം",
+    caregiver_view: "പരിചരിക്കുന്നയാളുടെ കാഴ്ച: വായിക്കാൻ മാത്രം",
     caregiver_badge: "പരിചരിക്കുന്നയാൾ",
     choose_language: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കൂ",
     tap_to_hear: "കേൾക്കാൻ ടാപ്പ് ചെയ്യൂ",
@@ -564,7 +564,7 @@ export const T: Record<LangCode, Translations> = {
     one_tablet: "1 tablet",
     ongoing: "Ongoing",
     as_needed: "As needed",
-    caregiver_view: "Caregiver view — read only",
+    caregiver_view: "Caregiver view: read only",
     caregiver_badge: "Caregiver",
     choose_language: "Choose your language",
     tap_to_hear: "Tap to hear a sample",

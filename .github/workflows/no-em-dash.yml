@@ -1,0 +1,19 @@
+name: No em dashes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail if any file contains an em dash
+        run: |
+          if grep -rP "\x{2014}" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.md" --include="*.yml" --include="*.yaml" --include="*.json" --include="*.svg" --include="*.txt" --include="*.env*" --include=".gitignore" --include="CLAUDE.md" .; then
+            echo "ERROR: em dash found. Use a comma, colon or period instead (see CLAUDE.md)."
+            exit 1
+          fi
+          echo "OK: no em dashes found."

@@ -80,7 +80,7 @@ function initSchema(db: Database.Database) {
   try {
     db.exec("ALTER TABLE users ADD COLUMN lang_setup INTEGER NOT NULL DEFAULT 0");
   } catch {
-    // Column already exists — ignore
+    // Column already exists, ignore
   }
 }
 

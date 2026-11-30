@@ -1,4 +1,4 @@
-// Web Speech API — types missing from TypeScript's lib.dom.d.ts in this compiler version.
+// Web Speech API: types missing from TypeScript's lib.dom.d.ts in this compiler version.
 // SpeechRecognitionResult and SpeechRecognitionAlternative are already present; only the
 // constructor value, the event type, and the webkit prefix are absent.
 

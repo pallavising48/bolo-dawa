@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460">
   <rect width="600" height="460" fill="white" rx="8"/>
-  <text x="300" y="38" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#222">Dr. R. Sharma — City Medical Clinic</text>
+  <text x="300" y="38" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#222">Dr. R. Sharma, City Medical Clinic</text>
   <text x="300" y="56" text-anchor="middle" font-family="Arial" font-size="11" fill="#666">42 MG Road, Bangalore | Ph: 9876543210 | Reg: MCI/22345</text>
   <line x1="20" y1="66" x2="580" y2="66" stroke="#bbb" stroke-width="1"/>
   <text x="20" y="84" font-family="Arial" font-size="12" fill="#333">Patient: Suresh Patel</text>
@@ -9,11 +9,11 @@
   <text x="20" y="102" font-family="Arial" font-size="12" fill="#333">Diagnosis: T2DM, Hypertension, Dyslipidaemia, GERD</text>
   <line x1="20" y1="112" x2="580" y2="112" stroke="#bbb" stroke-width="1"/>
   <text x="20" y="132" font-family="Arial" font-size="26" fill="#000">℞</text>
-  <text x="48" y="155" font-family="Arial" font-size="13" fill="#222">1. Metformin 500mg — 1 tab BD after food (morning + night) — 90 days</text>
-  <text x="48" y="178" font-family="Arial" font-size="13" fill="#222">2. Telmisartan 40mg — 1 tab OD morning before food — Ongoing</text>
-  <text x="48" y="201" font-family="Arial" font-size="13" fill="#222">3. Atorvastatin 10mg — 1 tab OD night after food — Ongoing</text>
-  <text x="48" y="224" font-family="Arial" font-size="13" fill="#222">4. Pantoprazole 40mg — 1 tab OD morning before food — 30 days</text>
-  <text x="48" y="247" font-family="Arial" font-size="13" fill="#222">5. Vitamin D3 60000 IU — 1 sachet weekly — 8 weeks</text>
+  <text x="48" y="155" font-family="Arial" font-size="13" fill="#222">1. Metformin 500mg: 1 tab BD after food (morning + night), 90 days</text>
+  <text x="48" y="178" font-family="Arial" font-size="13" fill="#222">2. Telmisartan 40mg: 1 tab OD morning before food, Ongoing</text>
+  <text x="48" y="201" font-family="Arial" font-size="13" fill="#222">3. Atorvastatin 10mg: 1 tab OD night after food, Ongoing</text>
+  <text x="48" y="224" font-family="Arial" font-size="13" fill="#222">4. Pantoprazole 40mg: 1 tab OD morning before food, 30 days</text>
+  <text x="48" y="247" font-family="Arial" font-size="13" fill="#222">5. Vitamin D3 60000 IU: 1 sachet weekly, 8 weeks</text>
   <line x1="20" y1="262" x2="580" y2="262" stroke="#bbb" stroke-width="1"/>
   <text x="20" y="282" font-family="Arial" font-size="11" fill="#555">Advice: Take all medicines regularly. Low-salt, low-sugar diet. Walk 30 min daily.</text>
   <text x="20" y="298" font-family="Arial" font-size="11" fill="#555">Review after 30 days or immediately if any side effects.</text>
