@@ -58,22 +58,33 @@ export async function POST(req: NextRequest) {
   const base64 = Buffer.from(bytes).toString("base64");
   const mimeType = file.type || "image/jpeg";
 
-  let geminiRes: Response;
-  try {
-    geminiRes = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
+  const geminiBody = JSON.stringify({
+    contents: [{ parts: [
+      { text: PROMPT },
+      { inline_data: { mime_type: mimeType, data: base64 } },
+    ]}],
+    generationConfig: {
+      response_mime_type: "application/json",
+      temperature: 0.1,
+    },
+  });
+
+  async function callGemini(): Promise<Response> {
+    return fetch(`${GEMINI_URL}?key=${apiKey}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [
-          { text: PROMPT },
-          { inline_data: { mime_type: mimeType, data: base64 } },
-        ]}],
-        generationConfig: {
-          response_mime_type: "application/json",
-          temperature: 0.1,
-        },
-      }),
+      body: geminiBody,
     });
+  }
+
+  let geminiRes: Response;
+  try {
+    geminiRes = await callGemini();
+    if (geminiRes.status === 503) {
+      console.log("[Gemini] 503 on first attempt, retrying after 3s...");
+      await new Promise((r) => setTimeout(r, 3000));
+      geminiRes = await callGemini();
+    }
   } catch (err) {
     console.error("[Gemini] Network error:", err);
     return NextResponse.json({ error: "network_error", detail: String(err) }, { status: 500 });
