@@ -35,11 +35,16 @@ export default function SetupPage() {
   async function handleContinue() {
     setSaving(true);
     try {
-      await fetch("/api/auth/language", {
+      const res = await fetch("/api/auth/language", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ language: selected }),
       });
+      if (!res.ok) {
+        console.error("[Setup] language save failed:", res.status);
+        setSaving(false);
+        return;
+      }
       router.push("/home");
     } catch {
       setSaving(false);
@@ -52,7 +57,7 @@ export default function SetupPage() {
         <div className="w-16 h-16 rounded-full bg-orange-500 flex items-center justify-center shadow-lg mb-3">
           <span className="text-3xl">💊</span>
         </div>
-        <h1 className="text-2xl font-bold text-orange-600">बोलो दवा</h1>
+        <h1 className="text-2xl font-bold text-orange-600">Bolo Dawa</h1>
         <p className="text-base text-gray-600 mt-2 text-center">{tr.choose_language}</p>
         <p className="text-xs text-gray-400 mt-1 text-center">{tr.tap_to_hear}</p>
       </div>

@@ -35,7 +35,8 @@ export async function POST(req: NextRequest) {
 
   const res = NextResponse.json({
     ok: true,
-    redirect: user.lang_setup ? "/home" : "/setup",
+    // Caregivers follow the primary user's language, so they skip the picker
+    redirect: user.lang_setup || user.role === "caregiver" ? "/home" : "/setup",
     user: { id: user.id, name: user.name, language: user.language, role: user.role, lang_setup: user.lang_setup },
   });
 

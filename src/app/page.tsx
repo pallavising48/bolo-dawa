@@ -39,8 +39,8 @@ export default function LoginPage() {
         <div className="w-20 h-20 rounded-full bg-orange-500 flex items-center justify-center shadow-lg mb-3">
           <span className="text-4xl">💊</span>
         </div>
-        <h1 className="text-3xl font-bold text-orange-600">बोलो दवा</h1>
-        <p className="text-sm text-gray-500 mt-1">सेहत में भी, बीमारी में भी</p>
+        <h1 className="text-3xl font-bold text-orange-600">Bolo Dawa</h1>
+        <p className="text-sm text-gray-500 mt-1">Your medicines, in your language</p>
       </div>
 
       {/* Quick-login demo cards */}
@@ -57,7 +57,7 @@ export default function LoginPage() {
           </div>
           <div>
             <p className="font-semibold text-gray-800">Ramesh Sharma</p>
-            <p className="text-sm text-gray-500">Primary user · Hindi</p>
+            <p className="text-sm text-gray-500">Primary user</p>
             <p className="text-xs text-orange-500 font-mono">demo / demo123</p>
           </div>
         </button>
@@ -121,7 +121,8 @@ export default function LoginPage() {
 
       {/* Disclaimer */}
       <p className="text-xs text-center text-gray-400 mt-8 max-w-xs leading-relaxed">
-        Bolo Dawa AI se chalti hai aur galti kar sakti hai. Koi bhi dawa lene se pehle doctor ya pharmacist se poochiye.
+        Works best in Chrome. Allow the microphone when asked.<br />
+        Bolo Dawa uses AI and can make mistakes. Check with your doctor or pharmacist before taking any medicine.
       </p>
     </div>
   );

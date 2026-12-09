@@ -36,6 +36,7 @@ const NOW_RE = /abhi|अभी|এখন|आत्ता|ఇప్పుడు|�
 // Nearby intent: labs, hospitals, pharmacies, blood tests
 const NEARBY_RE = new RegExp(
   "paas\\s*mein|kahan\\s*hoga|lab\\s*kahan|hospital|pharmacy|dawai\\s*ki\\s*dukan|test\\s*kahan|nearby|near\\s*me" +
+  "|\\blabs?\\b|blood\\s*test|which\\s*test|diagnostic|check\\s*-?\\s*up|x\\s*-?\\s*ray|\\bscan\\b|kaun\\s*sa\\s*lab|kaunsi\\s*lab|kahan\\s*(jaun|jaau|jaaun|karwau|karwaun)|j[aā]+nch|khoon\\s*ki" +
   "|पास\\s*में|कहाँ\\s*होगा|कहां\\s*होगा|लैब|अस्पताल|फार्मेसी|टेस्ट\\s*कहाँ|नड़ीदीक|ब्लड\\s*टेस्ट|जाँच\\s*कहाँ|खून\\s*की\\s*जाँच" +
   "|কাছে|ল্যাব|হাসপাতাল|ফার্মেসি|রক্ত\\s*পরীক্ষা" +
   "|जवळ|दवाखाना|रक्त\\s*तपासणी" +
@@ -99,12 +100,16 @@ export function detectIntent(text: string): Intent {
   if (NEARBY_RE.test(low)) return "nearby";
   if (REPORT_RE.test(low)) return "report";
   if (DIARY_RE.test(low)) return "diary";
-  if (ALL_RE.test(low)) return "all";
 
+  // "now/abhi" always means current time, checked before all-medicines so
+  // "abhi kaunsi dawa" routes to current instead of all
   const hasNow = NOW_RE.test(low);
-  if (MORNING_RE.test(low) && !hasNow) return "morning";
-  if (AFTERNOON_RE.test(low) && !hasNow) return "afternoon";
-  if (NIGHT_RE.test(low) && !hasNow) return "night";
+  if (hasNow) return "current";
+
+  if (ALL_RE.test(low)) return "all";
+  if (MORNING_RE.test(low)) return "morning";
+  if (AFTERNOON_RE.test(low)) return "afternoon";
+  if (NIGHT_RE.test(low)) return "night";
 
   if (CURRENT_RE.test(low)) return "current";
 

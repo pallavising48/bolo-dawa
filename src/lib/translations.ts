@@ -65,6 +65,7 @@ export interface Translations {
   upload_saved: string;        // {n} placeholder
   upload_heading: string;
   voice_unavailable: string;
+  mic_idle: string;
 }
 
 export const T: Record<LangCode, Translations> = {
@@ -128,6 +129,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "आपकी {n} नई दवाइयाँ जुड़ गई हैं।",
     upload_heading: "दवाइयाँ जाँचिए",
     voice_unavailable: "इस डिवाइस पर इस भाषा में आवाज उपलब्ध नहीं है।",
+    mic_idle: "बोलने के लिए दबाइए",
   },
   bn: {
     greeting:
@@ -188,6 +190,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "আপনার {n}টি নতুন ওষুধ যোগ হয়েছে।",
     upload_heading: "ওষুধ যাচাই করুন",
     voice_unavailable: "এই ডিভাইসে এই ভাষার ভয়েস উপলব্ধ নেই।",
+    mic_idle: "বলতে চাপুন",
   },
   mr: {
     greeting:
@@ -247,6 +250,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "तुमच्या {n} नव्या औषधी जोडल्या गेल्या.",
     upload_heading: "औषधी तपासा",
     voice_unavailable: "या डिव्हाइसवर या भाषेसाठी व्हॉइस उपलब्ध नाही।",
+    mic_idle: "बोलण्यासाठी दाबा",
   },
   te: {
     greeting:
@@ -306,6 +310,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "{n} కొత్త మందులు జోడించబడ్డాయి.",
     upload_heading: "మందులు తనిఖీ చేయండి",
     voice_unavailable: "ఈ పరికరంలో ఈ భాష కోసం వాయిస్ అందుబాటులో లేదు.",
+    mic_idle: "మాట్లాడటానికి నొక్కండి",
   },
   ta: {
     greeting:
@@ -365,6 +370,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "உங்கள் {n} புதிய மருந்துகள் சேர்க்கப்பட்டன.",
     upload_heading: "மருந்துகளை சரிபார்க்கவும்",
     voice_unavailable: "இந்த சாதனத்தில் இந்த மொழிக்கான குரல் கிடைக்கவில்லை.",
+    mic_idle: "பேச அழுத்துங்கள்",
   },
   gu: {
     greeting:
@@ -424,6 +430,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "તમારી {n} નવી દવાઓ ઉમેરાઈ.",
     upload_heading: "દવાઓ ચકાસો",
     voice_unavailable: "આ ઉપકરણ પર આ ભાષા માટે અવાજ ઉપલબ્ધ નથી.",
+    mic_idle: "બોલવા માટે દબાવો",
   },
   kn: {
     greeting:
@@ -483,6 +490,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "ನಿಮ್ಮ {n} ಹೊಸ ಔಷಧಗಳು ಸೇರಿಸಲ್ಪಟ್ಟಿವೆ.",
     upload_heading: "ಔಷಧಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
     voice_unavailable: "ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಗೆ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ.",
+    mic_idle: "ಮಾತನಾಡಲು ಒತ್ತಿ",
   },
   ml: {
     greeting:
@@ -542,6 +550,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "നിങ്ങളുടെ {n} പുതിയ മരുന്നുകൾ ചേർക്കപ്പെട്ടു.",
     upload_heading: "മരുന്നുകൾ പരിശോധിക്കൂ",
     voice_unavailable: "ഈ ഉപകരണത്തിൽ ഈ ഭാഷയ്ക്ക് ശബ്ദം ലഭ്യമല്ല.",
+    mic_idle: "സംസാരിക്കാൻ അമർത്തുക",
   },
   en: {
     greeting:
@@ -603,6 +612,7 @@ export const T: Record<LangCode, Translations> = {
     upload_saved: "{n} new medicines have been added.",
     upload_heading: "Verify Medicines",
     voice_unavailable: "Voice for this language isn't available on this device.",
+    mic_idle: "Tap to speak",
   },
 };
 
