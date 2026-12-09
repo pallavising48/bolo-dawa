@@ -492,8 +492,14 @@ export default function HomePage() {
 
   function cleanDiaryText(raw: string): string {
     const result = raw
+      // English politeness and filler: "can you", "please", "hey"
+      .replace(/^((hey|hi|okay|ok)\s+)?((can|could|will|would)\s+you\s+)?(please\s+)?/i, "")
+      // English "make a note (that|and)", "add to my diary (that)", "save (that)"
+      .replace(/^((make|take|add)\s+a\s+note(\s+(in|to)\s+(my\s+)?diary)?|add\s+(this\s+)?to\s+(my\s+)?diary|save(\s+in\s+(my\s+)?diary)?)(\s+(that|and))?\s+/i, "")
       // English
       .replace(/^(update\s+(my\s+)?diary(\s+(that|with))?\s+|note(\s+down)?(\s+that)?\s+|write(\s+in\s+(my\s+)?diary)?(\s+that)?\s+|my\s+diary(\s+(says?|is))?\s+|record(\s+that)?\s+)/i, "")
+      // Romanized Hindi with "likho," or "note karo," and a comma
+      .replace(/^(meri\s+)?diary\s+(mein|me)\s+(likh(o|\s+do)?|note\s+kar(o|\s+do)?|daal\s+do)[,.\s]+(ki\s+)?/i, "")
       // Romanized Hindi
       .replace(/^(meri\s+diary\s+(mein|me)\s+(likh\s+do\s+|note\s+kar\s+)?|diary\s+mein\s+(likh\s+|note\s+)?(do\s+|kar(o)?\s+)?|note\s+kar(o)?\s+|likh\s+do\s+|apdate\s+karo\s+|update\s+karo?\s+)(ki\s+|ke\s+)?/i, "")
       // Hindi Devanagari
@@ -626,7 +632,7 @@ export default function HomePage() {
         <div className="flex items-center gap-2">
           <span className="text-2xl">💊</span>
           <div>
-            <p className="font-bold text-orange-600 leading-none">बोलो दवा</p>
+            <p className="font-bold text-orange-600 leading-none">{lang === "hi" ? "बोलो दवा" : "Bolo Dawa"}</p>
             <p className="text-xs text-gray-400">{user.name}</p>
           </div>
         </div>

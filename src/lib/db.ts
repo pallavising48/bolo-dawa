@@ -182,7 +182,7 @@ function seedIfEmpty(db: Database.Database) {
   ).run(
     userId,
     new Date(Date.now() - 86400000).toISOString(),
-    "Aaj thoda sar dard tha",
+    "Mild headache today",
     "Patient reported mild headache"
   );
 }
