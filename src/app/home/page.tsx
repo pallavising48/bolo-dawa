@@ -78,6 +78,12 @@ export default function HomePage() {
   const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const responseAreaRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  // Scroll only the answer area. scrollIntoView also scrolled the page itself,
+  // which pushed the mic out of view when a panel opened.
+  function scrollAnswerIntoView() {
+    mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }
   // Use refs for values accessed inside recognition callbacks (avoid stale closures)
   const statusRef = useRef<AppStatus>("idle");
   const pendingDiaryRef = useRef("");
@@ -158,7 +164,7 @@ export default function HomePage() {
   // Scroll response area into view after any new answer
   useEffect(() => {
     if (responseText || responseLines.length > 0) {
-      responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollAnswerIntoView();
     }
   }, [responseText, responseLines.length]);
 
@@ -170,11 +176,35 @@ export default function HomePage() {
       .trim();
   }
 
+  // Plays a browser utterance. Status returns to idle when it ends, errors or is
+  // cut off (Chrome sometimes never fires onend), so the mic can't get stuck.
+  function playUtterance(utt: SpeechSynthesisUtterance, onEnd?: () => void) {
+    synthRef.current = utt;
+    let done = false;
+    const finish = () => {
+      if (done || synthRef.current !== utt) return;
+      done = true;
+      clearTimeout(safety);
+      setStatus("idle");
+      if (onEnd) onEnd();
+    };
+    // Safety net: about 1 second per 8 characters at rate 0.88, plus 4 seconds
+    const safety = setTimeout(finish, 4000 + (utt.text.length / 8) * 1000);
+    utt.onend = finish;
+    utt.onerror = finish;
+    window.speechSynthesis.speak(utt);
+  }
+
   async function speak(rawText: string, onEnd?: () => void) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const cleanText = cleanForSpeech(rawText);
     const now = Date.now();
-    if (cleanText === lastSpeakRef.current.text && now - lastSpeakRef.current.time < 2000) return;
+    if (cleanText === lastSpeakRef.current.text && now - lastSpeakRef.current.time < 2000) {
+      // Same line already playing: don't restart it, but never leave the mic stuck
+      if (statusRef.current === "processing") setStatus(window.speechSynthesis.speaking ? "speaking" : "idle");
+      if (onEnd && !window.speechSynthesis.speaking) onEnd();
+      return;
+    }
     lastSpeakRef.current = { text: cleanText, time: now };
 
     // Stop any ongoing speech or Sarvam audio
@@ -198,9 +228,7 @@ export default function HomePage() {
       utt.voice = voice;
       utt.rate = 0.88;
       utt.pitch = 1.0;
-      synthRef.current = utt;
-      window.speechSynthesis.speak(utt);
-      utt.onend = () => { setStatus("idle"); if (onEnd) onEnd(); };
+      playUtterance(utt, onEnd);
       return;
     }
 
@@ -216,8 +244,15 @@ export default function HomePage() {
           const { audio: audioB64 } = await res.json();
           const audio = new Audio(`data:audio/wav;base64,${audioB64}`);
           audioRef.current = audio;
-          audio.play();
-          audio.onended = () => { setStatus("idle"); audioRef.current = null; if (onEnd) onEnd(); };
+          const finish = () => {
+            if (audioRef.current !== audio) return;
+            audioRef.current = null;
+            setStatus("idle");
+            if (onEnd) onEnd();
+          };
+          audio.onended = finish;
+          audio.onerror = finish;
+          audio.play().catch(finish);
           return;
         }
         console.error("[TTS] Sarvam failed:", res.status);
@@ -246,9 +281,7 @@ export default function HomePage() {
         utt.voice = engVoice;
         utt.rate = 0.88;
         utt.pitch = 1.0;
-        synthRef.current = utt;
-        window.speechSynthesis.speak(utt);
-        utt.onend = () => { setStatus("idle"); if (onEnd) onEnd(); };
+        playUtterance(utt, onEnd);
         return;
       }
     }
@@ -264,9 +297,15 @@ export default function HomePage() {
     setPendingNearby("");
   }
 
-  function clearAll() {
+  function stopSpeaking() {
+    synthRef.current = null;
     window.speechSynthesis.cancel();
     if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+  }
+
+  function clearAll() {
+    stopSpeaking();
+    if (statusRef.current === "speaking" || statusRef.current === "confirming_diary") setStatus("idle");
     clearResponse();
     setShowAllMeds(false);
     setShowReport(false);
@@ -289,7 +328,7 @@ export default function HomePage() {
       return;
     }
 
-    window.speechSynthesis.cancel();
+    stopSpeaking();
     setStatus("listening");
     setResponseText(tr.mic_tap);
     setResponseMeds([]);
@@ -342,6 +381,20 @@ export default function HomePage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, speechLang, failedListens, medicines]);
 
+  const startListeningRef = useRef(startListening);
+  useEffect(() => { startListeningRef.current = startListening; }, [startListening]);
+
+  function onMicTap() {
+    if (statusRef.current === "listening") {
+      clearTimeout(silenceTimerRef.current!);
+      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
+      setStatus("idle");
+      return;
+    }
+    if (statusRef.current === "processing") return;
+    startListening();
+  }
+
   async function resizeImage(file: File): Promise<Blob> {
     return new Promise((resolve) => {
       const img = new Image();
@@ -378,6 +431,7 @@ export default function HomePage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("[Upload]", res.status, data.error, data.detail, data.hint);
+        setErrorText(`Upload: ${data.error ?? res.status}${data.detail ? ` (${data.detail})` : ""}`);
         setUploadPhase("idle");
         if (res.status === 422 || data.error === "unreadable") {
           speak(tr.upload_error);
@@ -398,6 +452,7 @@ export default function HomePage() {
       speak(tr.upload_confirm_speech);
     } catch (err) {
       console.error("[Upload] Network or unexpected error:", err);
+      setErrorText(`Upload: ${String(err)}`);
       setUploadPhase("idle");
       speak(tr.upload_error_generic);
     }
@@ -466,20 +521,20 @@ export default function HomePage() {
     setFailedListens(0);
 
     // If we're waiting for a diary confirmation (use ref to avoid stale closure)
-    if (statusRef.current === "confirming_diary" || pendingDiaryRef.current) {
+    if (pendingDiaryRef.current) {
       const diaryText = pendingDiaryRef.current;
       if (isYes(text)) {
         saveDiary(diaryText);
-      } else if (isNo(text)) {
-        setPendingDiary("");
-        pendingDiaryRef.current = "";
+        return;
+      }
+      // "No", or a new question: drop the pending entry and carry on
+      setPendingDiary("");
+      pendingDiaryRef.current = "";
+      if (isNo(text)) {
         setStatus("idle");
         speak(tr.unclear);
-      } else {
-        speak(tr.diary_confirm.replace("{text}", diaryText));
-        setStatus("confirming_diary");
+        return;
       }
-      return;
     }
 
     const intent = detectIntent(text);
@@ -492,8 +547,9 @@ export default function HomePage() {
 
     if (response.needsDiaryConfirm) {
       setPendingDiary(diaryText);
-      setStatus("confirming_diary");
-      speak(response.text);
+      pendingDiaryRef.current = diaryText;
+      // Ask, then listen for "haan" or "nahi" without another tap
+      speak(response.text, () => startListeningRef.current());
       return;
     }
 
@@ -587,10 +643,10 @@ export default function HomePage() {
       </header>
 
       {/* Scrollable content area */}
-      <main className="flex-1 overflow-y-auto px-4 py-4">
+      <main ref={mainRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-2">
 
         {/* Response / greeting area */}
-        <div ref={responseAreaRef} className="mt-5 mb-4 min-h-[80px]">
+        <div ref={responseAreaRef} className="mt-2 mb-4 min-h-[80px]">
           <p className="text-xs text-gray-400 italic mb-1 px-1 min-h-[1.25rem]">
             {status === "listening"
               ? "🎙 ..."
@@ -694,21 +750,26 @@ export default function HomePage() {
         {showDiary && (
           <DiaryPanel entries={diaryEntries} lang={lang} onClose={() => setShowDiary(false)} />
         )}
+
+        {/* Disclaimer scrolls with the content so the controls stay compact */}
+        <div className="mt-4 -mx-4">
+          <Disclaimer text={tr.disclaimer} />
+        </div>
       </main>
 
       {/* Always-visible bottom controls */}
-      <div className="shrink-0 bg-white border-t border-orange-100 px-4 pb-6 pt-2 z-10">
+      <div className="shrink-0 bg-white border-t border-orange-100 px-3 pb-3 pt-1 z-10">
 
         {/* Mic button */}
         {!isCaregiver && (
-          <div className="flex flex-col items-center my-3">
+          <div className="flex flex-col items-center my-2">
             <div className="flex items-center gap-4">
               <button
-                onClick={status === "idle" ? startListening : undefined}
-                disabled={status !== "idle" && status !== "speaking"}
+                onClick={onMicTap}
+                disabled={status === "processing"}
                 aria-label="Mic button"
                 className={`
-                  relative w-24 h-24 rounded-full shadow-xl flex items-center justify-center text-5xl
+                  relative w-20 h-20 rounded-full shadow-xl flex items-center justify-center text-4xl
                   transition-all duration-200 active:scale-90
                   ${status === "listening"
                     ? "bg-red-500 text-white pulse-ring"
@@ -732,16 +793,14 @@ export default function HomePage() {
               </button>
             </div>
 
-            <p className="text-sm text-gray-500 mt-3">
+            <p className="text-sm text-gray-500 mt-1">
               {status === "listening"
                 ? tr.mic_tap
                 : status === "processing"
                 ? "⏳"
                 : status === "speaking"
                 ? "🔊"
-                : status === "confirming_diary"
-                ? "🎙"
-                : tr.mic_tap.replace("...", "")}
+                : tr.mic_idle}
             </p>
 
             {/* Keyboard input */}
@@ -772,26 +831,34 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Replay + action row */}
-        <div className="flex gap-2 mb-4">
-          <button onClick={replayLast} className="btn-secondary flex-1 flex items-center justify-center gap-1">
+        {/* Replay */}
+        <div className="flex mb-2">
+          <button onClick={replayLast} className="bg-white border-2 border-orange-300 text-orange-700 font-semibold rounded-xl active:scale-95 transition-transform flex-1 flex items-center justify-center gap-1 py-1.5">
             🔁 <span className="text-sm">{tr.replay}</span>
           </button>
         </div>
 
-        {/* Quick action grid */}
-        <div className="grid grid-cols-2 gap-3 mb-4">
+        {/* Quick actions in one compact row so the answer area keeps most of the screen */}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          className="hidden"
+          onChange={handleFileSelect}
+        />
+        <div className="grid grid-cols-5 gap-1.5">
           <button
             onClick={() => {
               const willOpen = !showAllMeds;
               clearAll();
               setShowAllMeds(willOpen);
-              if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+              if (willOpen) setTimeout(() => scrollAnswerIntoView(), 150);
             }}
-            className="btn-secondary flex flex-col items-center py-3 gap-1"
+            className="bg-white border-2 border-orange-300 text-orange-700 rounded-xl active:scale-95 transition-transform flex flex-col items-center py-2 px-1 gap-0.5"
           >
-            <span className="text-2xl">💊</span>
-            <span className="text-xs font-semibold">{tr.my_medicines}</span>
+            <span className="text-xl">💊</span>
+            <span className="text-[10px] font-semibold leading-tight text-center">{tr.my_medicines}</span>
           </button>
 
           <button
@@ -800,12 +867,12 @@ export default function HomePage() {
               clearAll();
               if (willOpen) loadDiary();
               setShowDiary(willOpen);
-              if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+              if (willOpen) setTimeout(() => scrollAnswerIntoView(), 150);
             }}
-            className="btn-secondary flex flex-col items-center py-3 gap-1"
+            className="bg-white border-2 border-orange-300 text-orange-700 rounded-xl active:scale-95 transition-transform flex flex-col items-center py-2 px-1 gap-0.5"
           >
-            <span className="text-2xl">📔</span>
-            <span className="text-xs font-semibold">{tr.diary_label}</span>
+            <span className="text-xl">📔</span>
+            <span className="text-[10px] font-semibold leading-tight text-center">{tr.diary_label}</span>
           </button>
 
           <button
@@ -814,10 +881,10 @@ export default function HomePage() {
               const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
               window.open(url, "_blank");
             }}
-            className="btn-secondary flex flex-col items-center py-3 gap-1"
+            className="bg-white border-2 border-orange-300 text-orange-700 rounded-xl active:scale-95 transition-transform flex flex-col items-center py-2 px-1 gap-0.5"
           >
-            <span className="text-2xl">🗺</span>
-            <span className="text-xs font-semibold">{tr.nearby_label}</span>
+            <span className="text-xl">🗺</span>
+            <span className="text-[10px] font-semibold leading-tight text-center">{tr.nearby_label}</span>
           </button>
 
           <button
@@ -826,40 +893,23 @@ export default function HomePage() {
               clearAll();
               if (willOpen) loadDiary();
               setShowReport(willOpen);
-              if (willOpen) setTimeout(() => responseAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+              if (willOpen) setTimeout(() => scrollAnswerIntoView(), 150);
             }}
-            className="btn-secondary flex flex-col items-center py-3 gap-1"
+            className="bg-white border-2 border-orange-300 text-orange-700 rounded-xl active:scale-95 transition-transform flex flex-col items-center py-2 px-1 gap-0.5"
           >
-            <span className="text-2xl">📋</span>
-            <span className="text-xs font-semibold">{tr.report_label}</span>
+            <span className="text-xl">📋</span>
+            <span className="text-[10px] font-semibold leading-tight text-center">{tr.report_label}</span>
           </button>
-        </div>
 
-        {/* Upload prescription */}
-        <div className="mb-2">
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            capture="environment"
-            className="hidden"
-            onChange={handleFileSelect}
-          />
-          {geminiEnabled === false ? (
-            <button disabled className="btn-secondary w-full flex items-center justify-center gap-2 opacity-40 cursor-not-allowed py-4">
-              <span className="text-2xl">📷</span>
-              <span className="font-semibold">{tr.upload_btn} (key not set)</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => fileRef.current?.click()}
-              disabled={uploadPhase !== "idle"}
-              className="btn-secondary w-full flex items-center justify-center gap-2 py-4 disabled:opacity-50"
-            >
-              <span className="text-2xl">📷</span>
-              <span className="font-semibold">{tr.upload_btn}</span>
-            </button>
-          )}
+          <button
+            onClick={() => { if (geminiEnabled !== false) fileRef.current?.click(); }}
+            disabled={geminiEnabled === false || uploadPhase !== "idle"}
+            title={geminiEnabled === false ? "key not set" : undefined}
+            className="bg-white border-2 border-orange-300 text-orange-700 rounded-xl active:scale-95 transition-transform flex flex-col items-center py-2 px-1 gap-0.5 disabled:opacity-40"
+          >
+            <span className="text-xl">📷</span>
+            <span className="text-[10px] font-semibold leading-tight text-center">{tr.upload_btn}</span>
+          </button>
         </div>
       </div>
 
@@ -885,8 +935,6 @@ export default function HomePage() {
         />
       )}
 
-      {/* Disclaimer */}
-      <Disclaimer text={tr.disclaimer} />
     </div>
   );
 }

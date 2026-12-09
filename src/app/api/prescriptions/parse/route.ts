@@ -74,14 +74,16 @@ export async function POST(req: NextRequest) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: geminiBody,
+      // Fail in 45 seconds instead of hanging, so the user hears a clear message
+      signal: AbortSignal.timeout(45000),
     });
   }
 
   let geminiRes: Response;
   try {
     geminiRes = await callGemini();
-    if (geminiRes.status === 503) {
-      console.log("[Gemini] 503 on first attempt, retrying after 3s...");
+    if (geminiRes.status === 503 || geminiRes.status === 429) {
+      console.log(`[Gemini] ${geminiRes.status} on first attempt, retrying after 3s...`);
       await new Promise((r) => setTimeout(r, 3000));
       geminiRes = await callGemini();
     }
